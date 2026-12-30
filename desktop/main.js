@@ -13,10 +13,10 @@ const { app, BrowserWindow, Menu, net, protocol, shell } = require('electron');
 
 const WEB_DIR = path.join(__dirname, 'web');
 const APP_ORIGIN = 'app://eduxl';
-// Address of the live web app, e.g. 'https://app.example.com' (no trailing
-// slash). Empty = always use the built-in copy. Only set a domain EduXL has
-// registered: whatever it serves runs inside the app.
-const LIVE_URL = '';
+// Address of the live web app (no trailing slash). Empty = always use the
+// built-in copy. Whatever this address serves runs inside installed apps, so
+// never delete or rename its Vercel project: someone else could claim the name.
+const LIVE_URL = 'https://eduxl-app.vercel.app';
 const LIVE_CHECK_MS = 5000;
 const devUrl = process.argv.find((a) => a.startsWith('--dev-url='))?.split('=')[1];
 
