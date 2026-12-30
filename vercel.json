@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "yarn install --frozen-lockfile",
+  "buildCommand": "npx expo export -p web --output-dir dist --clear",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/((?!_expo/|assets/|icons/).*)", "destination": "/index.html" }
+  ]
+}
