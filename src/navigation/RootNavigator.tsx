@@ -1,12 +1,12 @@
-
-
 // ─── RootNavigator.tsx ───────────────────────────────────────────
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { BackHandler } from 'react-native';
-import { NavigationContainer, NavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store/store';
+import { navigationRef } from './navigationRef';
+import DesktopShell, { DesktopAuthFrame } from './DesktopShell';
 
 import type {
   RootStackParamList,
@@ -22,65 +22,14 @@ import ResetPasswordScreen  from '../screens/auth/ResetPasswordScreen';
 // ── Core tabs ─────────────────────────────────────────────────────
 import BottomTabNavigator from './BottomTabNavigator';
 
-// ── BankReady ─────────────────────────────────────────────────────
-import BankReadyStackNavigator from './BankReadyStackNavigator';
-
-// ── DrillPad ──────────────────────────────────────────────────────
-import DrillSubjectScreen      from '../screens/drillpad/DrillSubjectScreen';
-import DrillAddQuestionsScreen from '../screens/drillpad/DrillAddQuestionsScreen';
-import DrillSessionScreen      from '../screens/drillpad/DrillSessionScreen';
-import DrillResultsScreen      from '../screens/drillpad/DrillResultsScreen';
-import FlashcardScreen         from '../screens/drillpad/FlashcardScreen';
-import AILessonScreen          from '../screens/drillpad/AILessonScreen';
-import PodcastPlayerScreen     from '../screens/drillpad/Podcastplayerscreen';
-
-// ── Company Tracks ────────────────────────────────────────────────
-
-// ── Shell Track ───────────────────────────────────────────────────
-import ShellTrackHomeScreen          from '../screens/shell/ShellTrackHomeScreen';
-import ShellModeSelectorScreen       from '../screens/shell/ShellModeSelectorScreen';
-import ShellCVGateScreen             from '../screens/shell/ShellCVGateScreen';
-import ShellPracticeNumericalScreen  from '../screens/shell/ShellPracticeNumericalScreen';
-import ShellPracticeVerbalScreen     from '../screens/shell/ShellPracticeVerbalScreen';
-import ShellPracticeAbstractScreen   from '../screens/shell/ShellPracticeAbstractScreen';
-import ShellPracticeBehavioralScreen from '../screens/shell/ShellPracticeBehavioralScreen';
-import ShellPracticeVideoScreen      from '../screens/shell/ShellPracticeVideoScreen';
-import ShellExamHubScreen            from '../screens/shell/ShellExamHubScreen';
-import ShellExamCognitiveScreen      from '../screens/shell/ShellExamCognitiveScreen';
-import ShellExamBehavioralScreen     from '../screens/shell/ShellExamBehavioralScreen';
-import ShellExamVideoScreen          from '../screens/shell/ShellExamVideoScreen';
-import ShellResultsScreen            from '../screens/shell/ShellResultsScreen';
-import ShellCaseStudyScreen          from '../screens/shell/ShellCaseStudyScreen';
-import ShellConnectScreen            from '../screens/shell/ShellConnectScreen';
-import ShellProgressScreen           from '../screens/shell/ShellProgressScreen';
-
-// ── Whiteboard ────────────────────────────────────────────────────
-import WhiteboardLibraryScreen    from '../screens/drillpad/WhiteboardLibraryScreen';
-import WhiteboardCreateScreen     from '../screens/drillpad/WhiteboardCreateScreen';
-import WhiteboardPlayerScreen     from '../screens/drillpad/WhiteboardPlayerScreen';
-
-// ── Lecture Videos ────────────────────────────────────────────────
-import LectureVideoLibraryScreen  from '../screens/drillpad/LectureVideoLibraryScreen';
-import LectureVideoPlayerScreen   from '../screens/drillpad/LectureVideoPlayerScreen';
-import PracticeSessionScreen      from '../screens/drillpad/PracticeSessionScreen';
-import WhiteboardGeneratingScreen from '../screens/drillpad/WhiteboardGeneratingScreen';
-import SubjectMaterialsScreen from '../screens/drillpad/SubjectMaterialsScreen';
-
-// ── AI File/Link Quiz ─────────────────────────────────────────────
-import AiQuizSetupScreen   from '../screens/drillpad/AiQuizSetupScreen';
-import AiQuizSessionScreen from '../screens/drillpad/AiQuizSessionScreen';
-import AiQuizResultsScreen from '../screens/drillpad/AiQuizResultsScreen';
-
-import SubjectChatScreen from '../screens/drillpad/SubjectChatScreen';
-import CompanyTrackHomeScreen from '../screens/companytrack/CompanyTrackHomeScreen';
-
-import CompanyTestResultsScreen from '../screens/companytrack/CompanyTestResultsScreen';
-import CompanyHistoryScreen from '../screens/companytrack/CompanyHistoryScreen';
-import CompanyAptitudeTestStageScreen from '../screens/companytrack/CompanyAptitudeTestStageScreen';
-
-// ── To-Do List & Task Details ────────────────────────────────────
-import TodoListScreen from '../screens/todo/TodoListScreen';
-import TaskDetailScreen from '../screens/todo/TaskDetailScreen';
+// ── Prep-to-Standard MVP v1 ──────────────────────────────────────
+// Other screens stay on disk but are not registered or bundled.
+import DiagnosticRunnerScreen     from '../screens/prep/DiagnosticRunnerScreen';
+import ReadinessScorecardScreen   from '../screens/prep/ReadinessScorecardScreen';
+import MicroDrillPlayerScreen     from '../screens/prep/MicroDrillPlayerScreen';
+import WorkplaceStudioScreen      from '../screens/prep/WorkplaceStudioScreen';
+import VoiceInterviewScreen       from '../screens/prep/VoiceInterviewScreen';
+import PrepProgressSettingsScreen from '../screens/prep/PrepProgressSettingsScreen';
 
 // ── Help ──────────────────────────────────────────────────────────
 import HelpScreen from '../screens/profile/HelpScreen';
@@ -106,90 +55,34 @@ function AppNavigator() {
   return (
     <AppStack.Navigator screenOptions={{ headerShown: false }}>
 
-      {/* ── Core ── */}
+      {/* ── Prep-to-Standard MVP v1 (7 core screens; non-MVP hidden from nav, code intact) ── */}
       <AppStack.Screen name="MainTabs" component={BottomTabNavigator} />
-
-      {/* ── BankReady ── */}
-      <AppStack.Screen name="BankReady" component={BankReadyStackNavigator} />
-
-<AppStack.Screen name="SubjectChat" component={SubjectChatScreen} />
-      {/* ── DrillPad ── */}
-      <AppStack.Screen name="DrillSubject"      component={DrillSubjectScreen} />
-      <AppStack.Screen name="DrillAddQuestions" component={DrillAddQuestionsScreen} />
-      <AppStack.Screen name="DrillSession"      component={DrillSessionScreen}  options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="DrillResults"      component={DrillResultsScreen}  options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="Flashcard"         component={FlashcardScreen}     options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="AILesson"          component={AILessonScreen}      options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="PodcastPlayer"     component={PodcastPlayerScreen} options={{ gestureEnabled: false }} />
-
-      {/* ── Company Tracks ── */}
-<AppStack.Screen name="CompanyTrackHome" component={CompanyTrackHomeScreen} />
-
-
-<AppStack.Screen name="AptitudeTestStage" component={CompanyAptitudeTestStageScreen} />
-<AppStack.Screen name="CompanyTestResults" component={CompanyTestResultsScreen} />
-<AppStack.Screen name="CompanyHistory" component={CompanyHistoryScreen} />
-
-      {/* ── Shell Track ── */}
-      <AppStack.Screen name="ShellTrackHome"    component={ShellTrackHomeScreen} />
-      <AppStack.Screen name="ShellModeSelector" component={ShellModeSelectorScreen} />
-      <AppStack.Screen name="ShellCVGate"       component={ShellCVGateScreen} />
-
-      {/* ── Shell Practice ── */}
-      <AppStack.Screen name="ShellPracticeNumerical"  component={ShellPracticeNumericalScreen}  options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellPracticeVerbal"     component={ShellPracticeVerbalScreen}     options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellPracticeAbstract"   component={ShellPracticeAbstractScreen}   options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellPracticeBehavioral" component={ShellPracticeBehavioralScreen} options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellPracticeVideo"      component={ShellPracticeVideoScreen}      options={{ gestureEnabled: false }} />
-
-      {/* ── Shell Exam Simulation ── */}
-      <AppStack.Screen name="ShellExamHub"        component={ShellExamHubScreen} />
-      <AppStack.Screen name="ShellExamCognitive"  component={ShellExamCognitiveScreen}  options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellExamBehavioral" component={ShellExamBehavioralScreen} options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellExamVideo"      component={ShellExamVideoScreen}      options={{ gestureEnabled: false }} />
-
-      {/* ── Shell Results + later stages ── */}
-      <AppStack.Screen name="ShellResults"   component={ShellResultsScreen}   options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ShellCaseStudy" component={ShellCaseStudyScreen} />
-      <AppStack.Screen name="ShellConnect"   component={ShellConnectScreen} />
-      <AppStack.Screen name="ShellProgress"  component={ShellProgressScreen} />
-      {/* import SubjectMaterialsScreen from '../screens/drillpad/SubjectMaterialsScreen'; */}
-{/* // ... */}
-<AppStack.Screen name="SubjectMaterials" component={SubjectMaterialsScreen} />
-
-      {/* ── Whiteboard Video ── */}
-      <AppStack.Screen name="WhiteboardLibrary"    component={WhiteboardLibraryScreen} />
-      <AppStack.Screen name="WhiteboardCreate"     component={WhiteboardCreateScreen} />
-      <AppStack.Screen name="WhiteboardGenerating" component={WhiteboardGeneratingScreen} options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="WhiteboardPlayer"     component={WhiteboardPlayerScreen} />
-
-      {/* ── Lecture Videos ── */}
-      <AppStack.Screen name="LectureVideoLibrary" component={LectureVideoLibraryScreen} />
-      <AppStack.Screen name="LectureVideoPlayer"  component={LectureVideoPlayerScreen} />
-      <AppStack.Screen name="PracticeSession"    component={PracticeSessionScreen} />
-
-      {/* ── AI File/Link Quiz ── */}
-      <AppStack.Screen name="AiQuizSetup"   component={AiQuizSetupScreen} />
-      <AppStack.Screen name="AiQuizSession" component={AiQuizSessionScreen} options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="AiQuizResults" component={AiQuizResultsScreen} options={{ gestureEnabled: false }} />
-
-      {/* ── To-Do List & Task Details ── */}
-      <AppStack.Screen name="TodoList"   component={TodoListScreen} />
-      <AppStack.Screen name="TaskDetail" component={TaskDetailScreen} />
-
-      {/* ── Help ── */}
+      <AppStack.Screen name="DiagnosticRunner"   component={DiagnosticRunnerScreen}   options={{ gestureEnabled: false }} />
+      <AppStack.Screen name="ReadinessScorecard" component={ReadinessScorecardScreen} options={{ gestureEnabled: false }} />
+      <AppStack.Screen name="MicroDrillPlayer"   component={MicroDrillPlayerScreen} />
+      <AppStack.Screen name="WorkplaceStudio"    component={WorkplaceStudioScreen} />
+      <AppStack.Screen name="VoiceInterview"     component={VoiceInterviewScreen} />
+      <AppStack.Screen name="PrepProgress"       component={PrepProgressSettingsScreen} />
       <AppStack.Screen name="Help" component={HelpScreen} />
 
     </AppStack.Navigator>
   );
 }
 
+// ── Desktop wrappers (no-ops on phones, see DesktopShell.tsx) ─────
+function AppNavigatorInShell() {
+  return <DesktopShell><AppNavigator /></DesktopShell>;
+}
+
+function AuthNavigatorInFrame() {
+  return <DesktopAuthFrame><AuthNavigator /></DesktopAuthFrame>;
+}
+
 // ── Root Navigator ────────────────────────────────────────────────
 export default function RootNavigator() {
   const user = useSelector((s: RootState) => s.auth.user);
-  const navigationRef = useRef<NavigationContainerRef<any>>(null);
 
-  // The AppStack is flat (MainTabs sits alongside ~45 pushed screens rather
+  // The AppStack is flat (MainTabs sits alongside the pushed screens rather
   // than nesting them under their own tab), so once those pushed screens run
   // out of back history, the hardware back button falls through to closing
   // the app instead of surfacing the tab bar. Only step in at that exact
@@ -198,13 +91,13 @@ export default function RootNavigator() {
   useEffect(() => {
     if (!user) return;
     const onBackPress = () => {
-      if (navigationRef.current?.canGoBack()) {
+      if (navigationRef.canGoBack()) {
         return false;
       }
-      if (navigationRef.current?.getCurrentRoute()?.name === 'Home') {
+      if (navigationRef.getCurrentRoute()?.name === 'Home') {
         return false;
       }
-      (navigationRef.current as any)?.navigate('MainTabs', { screen: 'Home' });
+      navigationRef.navigate('MainTabs', { screen: 'Home' });
       return true;
     };
     const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
@@ -215,9 +108,9 @@ export default function RootNavigator() {
     <NavigationContainer ref={navigationRef}>
       <RootStack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {user ? (
-          <RootStack.Screen name="App"  component={AppNavigator}  />
+          <RootStack.Screen name="App"  component={AppNavigatorInShell}  />
         ) : (
-          <RootStack.Screen name="Auth" component={AuthNavigator} />
+          <RootStack.Screen name="Auth" component={AuthNavigatorInFrame} />
         )}
       </RootStack.Navigator>
     </NavigationContainer>

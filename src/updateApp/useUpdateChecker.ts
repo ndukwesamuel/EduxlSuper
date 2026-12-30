@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Constants from "expo-constants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { isOutdated } from "./versionCompare";
+import { ROOT_URL } from "../../config/api";
 
-const API_BASEURL = "https://eduxl2.up.railway.app/";
+const API_BASEURL = `${ROOT_URL}/`;
 const LAST_SHOWN_KEY = "update_modal_last_shown";
 const SHOW_INTERVAL_MS = 1000 * 60 * 60 * 6; // show non-force modal at most every 6h
 
@@ -35,7 +36,7 @@ export function useUpdateChecker() {
         const isForce = !!data?.forceUpdate;
         const msg = data?.message; // not currently sent by backend, will be undefined
 
-        if (!backendVersion) return;
+        if (!backendVersion || !currentVersion) return;
 
         setLatestVersion(backendVersion);
         setForce(isForce);

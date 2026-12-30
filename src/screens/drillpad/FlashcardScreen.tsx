@@ -1899,7 +1899,8 @@ import { Colors, FontSize, Radius, Spacing } from '../../theme';
 type Nav   = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, 'Flashcard'>;
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+// Capped so a wide desktop window doesn't need a 400px mouse drag to swipe.
+const SCREEN_WIDTH = Math.min(Dimensions.get('window').width, 480);
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.28;
 
 type Rating = 'easy' | 'hard' | 'missed';

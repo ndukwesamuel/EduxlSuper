@@ -151,8 +151,7 @@ export default function BankReadyHomeScreen() {
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>Bank Aptitude{"\n"}Test Prep</Text>
           <Text style={styles.heroSub}>
-            Practice the exact questions used at GTBank, Zenith, Access, First
-            Bank and UBA.
+            Original numerical, verbal, logical, and abstract practice calibrated to public graduate-trainee competency standards (estimated practice readiness).
           </Text>
         </View>
 

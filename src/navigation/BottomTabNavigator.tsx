@@ -3,22 +3,23 @@
 // ─── BottomTabNavigator.tsx ───────────────────────────────────────
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import Svg, { Path, Circle } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTabParamList } from "./types";
 import { Colors, FontSize, Shadows } from "../theme";
-import HomeScreen from "../screens/home/HomeScreen";
-import ProgressScreen from "../screens/progress/ProgressScreen";
+import { useWideWeb } from "../hooks/useWideWeb";
+import TrackBlueprintScreen from "../screens/prep/TrackBlueprintScreen";
+import MicroDrillPlayerScreen from "../screens/prep/MicroDrillPlayerScreen";
+import WorkplaceStudioScreen from "../screens/prep/WorkplaceStudioScreen";
+import PrepProgressSettingsScreen from "../screens/prep/PrepProgressSettingsScreen";
 import ProfileScreen from "../screens/profile/ProfileScreen";
-import DrillPadHomeScreen from "../screens/drillpad/DrillPadHomeScreen";
-import GraduateScreen from "../screens/home/GraduateScreen";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 // ── SVG Icon Components ───────────────────────────────────────────
 
-function HomeIcon({ color, size = 24 }: { color: string; size?: number }) {
+export function HomeIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -28,7 +29,7 @@ function HomeIcon({ color, size = 24 }: { color: string; size?: number }) {
   );
 }
 
-function LearnIcon({ color, size = 24 }: { color: string; size?: number }) {
+export function LearnIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -38,7 +39,7 @@ function LearnIcon({ color, size = 24 }: { color: string; size?: number }) {
   );
 }
 
-function ProgressIcon({ color, size = 24 }: { color: string; size?: number }) {
+export function ProgressIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -50,7 +51,7 @@ function ProgressIcon({ color, size = 24 }: { color: string; size?: number }) {
   );
 }
 
-function ProfileIcon({ color, size = 24 }: { color: string; size?: number }) {
+export function ProfileIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -60,7 +61,7 @@ function ProfileIcon({ color, size = 24 }: { color: string; size?: number }) {
   );
 }
 
-function GraduateIcon({ color, size = 24 }: { color: string; size?: number }) {
+export function GraduateIcon({ color, size = 24 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -73,14 +74,17 @@ function GraduateIcon({ color, size = 24 }: { color: string; size?: number }) {
 // ── Navigator ────────────────────────────────────────────────────
 export default function BottomTabNavigator() {
   const insets = useSafeAreaInsets();
+  const wideWeb = useWideWeb();
 
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: {
+        // Desktop-sized windows use the sidebar in DesktopShell.web.tsx instead.
+        tabBarStyle: wideWeb ? { display: "none" } : {
           ...styles.tabBar,
-          height: 64 + insets.bottom,
+          // Browsers give the label a taller line, which 64 would clip.
+          height: (Platform.OS === "web" ? 74 : 64) + insets.bottom,
           paddingBottom: 8 + insets.bottom,
         },
         tabBarShowLabel: true,
@@ -91,8 +95,8 @@ export default function BottomTabNavigator() {
           const size = 22;
           switch (route.name) {
             case "Home":     return <HomeIcon     color={color} size={size} />;
-            case "DrillPad": return <LearnIcon    color={color} size={size} />;
-            case "CompanyTracks": return <GraduateIcon color={color} size={size} />;
+            case "Drill":    return <LearnIcon    color={color} size={size} />;
+            case "Studio":   return <GraduateIcon color={color} size={size} />;
             case "Progress": return <ProgressIcon color={color} size={size} />;
             case "Profile":  return <ProfileIcon  color={color} size={size} />;
             default:         return null;
@@ -100,11 +104,11 @@ export default function BottomTabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Home"     component={HomeScreen}       options={{ title: "Home" }} />
-      <Tab.Screen name="DrillPad" component={DrillPadHomeScreen} options={{ title: "DrillPad" }} />
-      <Tab.Screen name="CompanyTracks" component={GraduateScreen} options={{ title: "Company Tracks" }} />
-      <Tab.Screen name="Progress" component={ProgressScreen} options={{ title: "Progress" }} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: "Profile" }} />
+      <Tab.Screen name="Home"     component={TrackBlueprintScreen}       options={{ title: "Tracks" }} />
+      <Tab.Screen name="Drill"    component={MicroDrillPlayerScreen}     options={{ title: "Drill" }} />
+      <Tab.Screen name="Studio"   component={WorkplaceStudioScreen}      options={{ title: "Studio" }} />
+      <Tab.Screen name="Progress" component={PrepProgressSettingsScreen} options={{ title: "Readiness" }} />
+      <Tab.Screen name="Profile"  component={ProfileScreen}              options={{ title: "Profile" }} />
     </Tab.Navigator>
   );
 }

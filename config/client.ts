@@ -12,8 +12,10 @@ import type {
   ProgressUpdate,
   OptionKey,
 } from "../src/store/testSlice" //"../store/testSlice";
+import type { UserProfile } from "../src/store/profileSlice";
+import { ROOT_URL } from "./api";
 
-export const BASE_URL = "https://prod-main-eduxl2-2-98ef18-00rrcm9q11h.compute.instacloud-edge.com/api/v1"
+export const BASE_URL = `${ROOT_URL}/api/v1`;
 
 
 
@@ -372,7 +374,7 @@ export const getDrillQuestions = (
 
 export const flagQuestion = (
   questionId: string,
-  flag: 'isStarred' | 'isTooEasy',
+  flag: 'isStarred' | 'isTooEasy' | 'isWeak',
   value: boolean
 ): Promise<DrillQuestion> =>
   api.patch<{ success: boolean; data: DrillQuestion }>(`/drillpad/questions/${questionId}/flag`, { flag, value }).then(unwrap);
@@ -626,9 +628,9 @@ export const getProfileStatus = (): Promise<ProfileStatus> =>
     .then(unwrap);
 
 
-export const getProfile = (): Promise<ProfileStatus> =>
+export const getProfile = (): Promise<UserProfile> =>
   api
-    .get<{ success: boolean; data: ProfileStatus }>('/user')
+    .get<{ success: boolean; data: UserProfile }>('/user')
     .then(unwrap);
 
 // ── Update profile (sets persona on modal submit) ──────────────────

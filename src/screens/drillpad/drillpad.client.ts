@@ -1,5 +1,9 @@
 // ─── drillpad.client.ts ───────────────────────────────────────────
-// Add these to your existing src/api/client.ts
+// Older copy of the DrillPad calls. Screens use config/client.ts.
+
+import api from '../../../config/client';
+
+const unwrap = <T,>(r: { data: { success: boolean; data: T } }): T => r.data.data;
 
 // ── Types ─────────────────────────────────────────────────────────
 

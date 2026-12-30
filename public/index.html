@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Timed diagnostics, daily weak-spot drills and workplace practice." />
+    <meta name="theme-color" content="#1D4ED8" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="EduXL" />
+    <!-- react-native-web reset: full-height root, scrolling handled by ScrollView -->
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; margin: 0; background: #F8FAFC; }
+      #root { display: flex; height: 100%; flex: 1; }
+    </style>
+    <script>
+      // Chrome can fire this before React starts, so keep it for InstallBanner.
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__eduxlInstallPrompt = e;
+        window.dispatchEvent(new Event('eduxl-install-ready'));
+      });
+      // Exported builds on http(s) only: not the Expo dev server, not Electron (app://).
+      window.addEventListener('load', function () {
+        if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+        if (!document.querySelector('script[src^="/_expo/static/"]')) return;
+        navigator.serviceWorker.register('/sw.js').then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function (reg) {
+          setTimeout(function () {
+            var paths = performance.getEntriesByType('resource')
+              .filter(function (r) { return r.name.indexOf(location.origin + '/') === 0; })
+              .map(function (r) { return new URL(r.name).pathname; });
+            reg.active.postMessage({ type: 'CACHE_ASSETS', paths: paths });
+          }, 3000);
+        }).catch(function () { /* the app still works online */ });
+      });
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

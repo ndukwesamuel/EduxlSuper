@@ -16,10 +16,10 @@ SubjectMaterials: { subjectId: string; subjectName: string };
 
 export type AppTabParamList = {
   Home:     undefined;
-  DrillPad:    undefined;
+  Drill:    { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
+  Studio:   { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
   Progress: undefined;
   Profile:  undefined;
-  CompanyTracks:  undefined;
 };
 
 export type BankReadyStackParamList = {
@@ -60,41 +60,14 @@ CompanyHistory: { companyId: string };
   DrillSubject:      { subjectId: string; subjectName: string };
   DrillAddQuestions: { subjectId: string; subjectName: string };
   DrillSession:      { subjectId: string; subjectName: string; mode: 'practice' | 'exam' | 'weak' };
-  DrillResults:      { result: DrillSessionResult; subjectId: string; subjectName: string; mode: string };
+  DrillResults:      { result: DrillSessionResult; subjectId: string; subjectName: string; mode: 'practice' | 'exam' | 'weak' };
   Flashcard:         { subjectId: string; subjectName: string };
   AILesson:          { subjectId: string; subjectName: string };
   PodcastPlayer:     { podcastId: string; subjectName: string };
 
   SubjectMaterials: { subjectId: string; subjectName: string };
 
-  // ── Shell Track ───────────────────────────────────────────────────
-  ShellTrackHome:          undefined;
-  ShellModeSelector:       undefined;
-  ShellCVGate:             undefined;
-
-  // Practice screens
-  ShellPracticeNumerical:  undefined;
-  ShellPracticeVerbal:     undefined;
-  ShellPracticeAbstract:   undefined;
-  ShellPracticeBehavioral: undefined;
-  ShellPracticeVideo:      undefined;
-
-  // Exam simulation screens
-  ShellExamHub:            undefined;
-  ShellExamCognitive:      undefined;
-  ShellExamBehavioral:     undefined;
-  ShellExamVideo:          undefined;
-
-  // Results + later stages
-  ShellResults:            { cogScore: number; behavScore: number; videoScore: number };
-  ShellCaseStudy:          undefined;
-  ShellConnect:            undefined;
-  ShellProgress:           undefined;
-
-
-  // ─── ADD to AppStackParamList in navigation/types.ts ──────────────
-// Place near the AILesson / PodcastPlayer lines (DrillPad section)
-
+  // ── Whiteboards & lecture videos ──────────────────────────────────
   WhiteboardLibrary: { subjectId: string; subjectName: string };
   WhiteboardCreate:  { subjectId: string; subjectName: string };
   WhiteboardGenerating: {
@@ -132,9 +105,13 @@ CompanyHistory: { companyId: string };
   TodoList: { category?: string } | undefined;
   TaskDetail: { taskId?: string; title?: string; category?: string } | undefined;
 
+  // ── Prep-to-Standard MVP v1 (7 core screens) ──────────────────────
+  DiagnosticRunner: { trackId: 'graduate-trainee' | 'vocational-health' };
+  ReadinessScorecard: { result: any; trackId: 'graduate-trainee' | 'vocational-health' };
+  MicroDrillPlayer: { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
+  WorkplaceStudio:  { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
+  VoiceInterview:   { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
+  PrepProgress:     undefined;
+
   Help: undefined;
 };
-
-
-
-

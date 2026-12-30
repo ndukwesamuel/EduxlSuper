@@ -8,6 +8,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import Constants from "expo-constants";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -94,15 +95,15 @@ export default function ProfileScreen() {
           <View style={styles.divider} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Version</Text>
-            <Text style={styles.infoValue}>1.0.0</Text>
+            <Text style={styles.infoValue}>{Constants.expoConfig?.version ?? "—"}</Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Active Module</Text>
-            <Text style={styles.infoValue}>🏦 Banking Exams</Text>
+            <Text style={styles.infoLabel}>Programme</Text>
+            <Text style={styles.infoValue}>Prep-to-Standard</Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Coming Soon</Text>
-            <Text style={styles.infoValue}>ICAN, ACCA, Interview Prep</Text>
+            <Text style={styles.infoLabel}>Tracks</Text>
+            <Text style={styles.infoValue}>Office · Health & Trades</Text>
           </View>
         </CCCard>
 

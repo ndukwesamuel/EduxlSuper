@@ -152,7 +152,17 @@ export default function DrillAddQuestionsScreen() {
     setDownloading(true);
     try {
       const csv  = await generateSampleCSV(subjectName);
-      const path = FileSystem.cacheDirectory + `${subjectName.replace(/\s+/g, '_')}_sample.csv`;
+      const fileName = `${subjectName.replace(/\s+/g, '_')}_sample.csv`;
+      if (Platform.OS === 'web') {
+        // Desktop has no share sheet — save straight to Downloads.
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        link.download = fileName;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        return;
+      }
+      const path = FileSystem.cacheDirectory + fileName;
       await FileSystem.writeAsStringAsync(path, csv, { encoding: FileSystem.EncodingType.UTF8 });
       await Sharing.shareAsync(path, {
         mimeType: 'text/csv',

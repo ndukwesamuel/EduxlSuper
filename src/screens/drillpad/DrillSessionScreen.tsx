@@ -103,7 +103,7 @@ export default function DrillSessionScreen() {
     const currentQ = questions[currentIdx];
     if (!currentQ) return;
 
-    const newAnswers = [...answers, { questionId: currentQ._id, selectedOption: selected }];
+    const newAnswers = [...answers, { questionId: currentQ._id, selectedOption: selected ?? '' }];
     setAnswers(newAnswers);
 
     if (currentIdx < questions.length - 1) {

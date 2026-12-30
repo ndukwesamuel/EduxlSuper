@@ -42,3 +42,7 @@ yarn-error.*
 # # generated native folders
 # /ios
 # /android
+
+# Desktop (Electron) build output
+desktop/web/
+desktop/release/

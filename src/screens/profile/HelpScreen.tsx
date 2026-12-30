@@ -12,24 +12,36 @@ type Nav = NativeStackNavigationProp<AppStackParamList>;
 
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "How is my score calculated?",
-    a: "Accuracy is your correct answers divided by total questions, shown as a percentage. In Practice mode you get instant feedback with a worked explanation right after each answer, so you can see exactly why it was right or wrong.",
+    q: "Where do I start?",
+    a: "Pick your track on the Tracks tab, then take the timed diagnostic. It has 12 questions and sets your baseline. After that, do one short drill a day. Each drill targets your weakest skill.",
   },
   {
-    q: "How do XP and levels work?",
-    a: "Every completed practice or exam session adds XP. You need 500 XP to reach the next level — your current XP and level show at the top of Home.",
+    q: "How is my readiness calculated?",
+    a: "We look at two things for each skill: accuracy (how many you get right) and pace (seconds per question). A skill shows READY when you reach the target for both. Recent sessions count more than older ones.",
   },
   {
-    q: "What is a streak?",
-    a: "Complete at least one practice session in a day to keep your streak going, shown on Home with a 🔥. Missing a day resets it.",
+    q: "What is a Twin Question?",
+    a: "When you miss a question in a drill, you get a second one on the same rule or skill. If you get it right, you have learned the rule and not just the answer.",
   },
   {
-    q: "What's the difference between DrillPad and Company Tracks?",
-    a: "DrillPad is for your own material — upload notes or a PDF and EduXL turns them into quizzes, audio lessons, and flashcards for any subject. Company Tracks holds test simulations for specific employers, including Banking Exams (GTBank, Zenith, Access, First Bank, UBA-style questions) and other company-specific tracks as they go live.",
+    q: "What is in Studio and the voice interview?",
+    a: "Studio has written workplace tasks: a short memo and a data table with problems to spot. The voice interview lets you record a spoken answer. Both show the marking checklist before you start. If your microphone or network fails, you can type your answer instead.",
   },
   {
-    q: "Can I switch between University Student and Graduate/Professional later?",
-    a: "Not yet from inside the app — that's set once during sign-up. We're working on adding a way to change it from Profile.",
+    q: "What if an answer or a score looks wrong?",
+    a: "Tap \"Flag this answer\" and tell us what is wrong. A person reviews every flag.",
+  },
+  {
+    q: "What if my network drops?",
+    a: "The diagnostic saves every answer on your phone, so you can close the app and continue later. You need a connection to load a new drill and to submit your answers.",
+  },
+  {
+    q: "How do I get daily reminders?",
+    a: "Open Readiness, turn on reminders, add your phone number and choose a time. You can turn them off at any time.",
+  },
+  {
+    q: "Is EduXL linked to any employer or test company?",
+    a: "No. All questions are original practice material. Your readiness score is an estimate to guide your practice. It does not guarantee a job or a test result.",
   },
 ];
 

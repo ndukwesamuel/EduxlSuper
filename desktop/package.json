@@ -1,0 +1,62 @@
+{
+  "name": "eduxl-desktop",
+  "productName": "EduXL",
+  "version": "1.1.0",
+  "description": "EduXL desktop app (Electron shell around the Expo web build)",
+  "author": "EduXL",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "dev": "concurrently -k -n expo,electron -c blue,magenta \"cd .. && npx expo start --web --port 8081\" \"wait-on http-get://localhost:8081 && electron . --dev-url=http://localhost:8081\"",
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist": "electron-builder --mac --win"
+  },
+  "build": {
+    "appId": "com.samheart.eduxl.desktop",
+    "productName": "EduXL",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "build/icon.png",
+      "web/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "EduXL"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6",
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.3",
+    "wait-on": "^9.5.1"
+  }
+}

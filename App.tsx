@@ -1,3 +1,4 @@
+import "./src/platform/polyfills"; // desktop/web patches; empty on phones
 import React, { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -7,6 +8,7 @@ import { store, persistor } from "./src/store/store";
 import RootNavigator from "./src/navigation/RootNavigator";
 import UpdateModal from "./src/updateApp/UpdateModal";
 import ToastHost from "./src/components/ToastHost";
+import DesktopAlertHost from "./src/platform/DesktopAlertHost";
 
 import { useUpdateChecker } from "./src/updateApp/useUpdateChecker";
 import { requestUserPermissionAndGetToken, getFcm } from "./src/utils/fcm";
@@ -22,6 +24,7 @@ function AppContent() {
       <RootNavigator />
       <UpdateModal visible={visible} force={force} message={message} onClose={dismiss} />
       <ToastHost />
+      <DesktopAlertHost />
     </>
   );
 }
