@@ -1,7 +1,7 @@
 {
   "name": "eduxl-desktop",
   "productName": "EduXL",
-  "version": "1.1.0",
+  "version": "1.1.5",
   "description": "EduXL desktop app (Electron shell around the Expo web build)",
   "author": "EduXL",
   "private": true,
@@ -16,6 +16,9 @@
   "build": {
     "appId": "com.samheart.eduxl.desktop",
     "productName": "EduXL",
+    "toolsets": {
+      "nsis": "1.2.1"
+    },
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -27,6 +30,9 @@
     ],
     "mac": {
       "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "EduXL-Mac-${arch}.${ext}",
       "target": [
         {
           "target": "dmg",
@@ -38,6 +44,7 @@
       ]
     },
     "win": {
+      "artifactName": "EduXL-Windows.${ext}",
       "target": [
         {
           "target": "nsis",

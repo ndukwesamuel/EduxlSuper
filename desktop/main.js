@@ -1,7 +1,9 @@
 // ─── EduXL Desktop — Electron main process ────────────────────────
 // Hosts the Expo web build of the mobile app in a desktop window.
 //
-//   Production: serves the exported files in ./web over app://eduxl/
+//   Production: opens the live web app if LIVE_URL is set, so publishing the web app
+//                updates every desktop install. Until the live app has been
+//                reached once, the copy in ./web is served over app://eduxl/.
 //   Development: --dev-url=http://localhost:8081 loads the Expo dev server
 //                (hot reload, same as working on the phone app).
 const path = require('path');
@@ -11,6 +13,11 @@ const { app, BrowserWindow, Menu, net, protocol, shell } = require('electron');
 
 const WEB_DIR = path.join(__dirname, 'web');
 const APP_ORIGIN = 'app://eduxl';
+// Address of the live web app, e.g. 'https://app.example.com' (no trailing
+// slash). Empty = always use the built-in copy. Only set a domain EduXL has
+// registered: whatever it serves runs inside the app.
+const LIVE_URL = '';
+const LIVE_CHECK_MS = 5000;
 const devUrl = process.argv.find((a) => a.startsWith('--dev-url='))?.split('=')[1];
 
 // app:// behaves like https:// — persistent localStorage (login survives
@@ -38,7 +45,41 @@ function serveWebBuild() {
 }
 
 function isAppUrl(url) {
-  return url.startsWith(`${APP_ORIGIN}/`) || (devUrl && url.startsWith(devUrl));
+  return url.startsWith(`${APP_ORIGIN}/`) || (LIVE_URL && url.startsWith(`${LIVE_URL}/`)) || (devUrl && url.startsWith(devUrl));
+}
+
+// Present once this computer has opened the live app. From then on its service
+// worker keeps an offline copy, and the user's login lives on that origin.
+const liveMarker = () => path.join(app.getPath('userData'), 'live-app-opened');
+
+// True only if LIVE_URL answers with the EduXL web build itself, not an error,
+// a parked-domain page or a Wi-Fi login page.
+async function liveAppIsUp() {
+  try {
+    const res = await net.fetch(`${LIVE_URL}/`, {
+      cache: 'no-cache',
+      redirect: 'error',
+      signal: AbortSignal.timeout(LIVE_CHECK_MS),
+    });
+    return res.ok && (await res.text()).includes('/_expo/static/');
+  } catch {
+    return false;
+  }
+}
+
+async function loadApp(win) {
+  if (devUrl) return win.loadURL(devUrl);
+  const up = LIVE_URL !== '' && (await liveAppIsUp());
+  if (up || (LIVE_URL && fs.existsSync(liveMarker()))) {
+    try {
+      await win.loadURL(`${LIVE_URL}/`);
+      if (up) fs.writeFileSync(liveMarker(), '');
+      return;
+    } catch (err) {
+      console.warn('Live app did not load, using the built-in copy:', err.message);
+    }
+  }
+  if (!win.isDestroyed()) await win.loadURL(`${APP_ORIGIN}/`);
 }
 
 function createWindow() {
@@ -73,7 +114,7 @@ function createWindow() {
     }
   });
 
-  win.loadURL(devUrl ?? `${APP_ORIGIN}/`);
+  loadApp(win).catch((err) => console.error('EduXL failed to load:', err));
   if (devUrl) win.webContents.openDevTools({ mode: 'detach' });
   return win;
 }
