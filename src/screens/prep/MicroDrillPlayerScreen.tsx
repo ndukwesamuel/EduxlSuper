@@ -36,8 +36,6 @@ export default function MicroDrillPlayerScreen() {
   const route = useRoute<Route>();
   const activeTrack = useActiveTrack(route.params?.trackId);
   const trackId: TrackId = activeTrack ?? 'graduate-trainee';
-  // The same screen is a tab and a pushed screen; the tab stays mounted afterwards.
-  const isTab = (route.name as string) === 'Drill';
 
   const [drill, setDrill] = useState<DailyDrillPayload | null>(null);
   const [idx, setIdx] = useState(0);
@@ -140,12 +138,7 @@ export default function MicroDrillPlayerScreen() {
     setSubmitting(true);
     try {
       const result = await submitPrepDrill(trackId, answers);
-      if (isTab) {
-        navigation.navigate('ReadinessScorecard', { result, trackId });
-        loadDrill();
-      } else {
-        navigation.replace('ReadinessScorecard', { result, trackId });
-      }
+      navigation.replace('ReadinessScorecard', { result, trackId });
     } catch {
       setSubmitting(false);
       setError('Could not save drill result. Please retry.');

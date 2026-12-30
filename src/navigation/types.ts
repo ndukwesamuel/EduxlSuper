@@ -15,11 +15,12 @@ SubjectMaterials: { subjectId: string; subjectName: string };
 };
 
 export type AppTabParamList = {
-  Home:     undefined;
-  Drill:    { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
-  Studio:   { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
-  Progress: undefined;
-  Profile:  undefined;
+  Home:          undefined;
+  DrillPad:      undefined;
+  Prep:          undefined;
+  CompanyTracks: undefined;
+  Progress:      undefined;
+  Profile:       undefined;
 };
 
 export type BankReadyStackParamList = {

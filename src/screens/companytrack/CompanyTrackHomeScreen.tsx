@@ -1,6 +1,6 @@
 // ─── screens/tracks/CompanyTrackHomeScreen.tsx ────────────────────
 import React, { useEffect, useState, useCallback } from 'react';
-import {
+import { Alert,
   View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,10 +61,7 @@ export default function CompanyTrackHomeScreen() {
 
   const handleStagePress = (stage: StageConfig) => {
     if (stage.status !== 'live') {
-      navigation.navigate('ComingSoonStage' as any, {
-        stageName: stage.name,
-        message: stage.fallbackMessage ?? 'This stage is coming soon.',
-      });
+      Alert.alert(stage.name, stage.fallbackMessage ?? 'This stage is coming soon.');
       return;
     }
 
@@ -77,10 +74,7 @@ export default function CompanyTrackHomeScreen() {
       });
     } else {
       // Live but no screen built yet — fall back gracefully
-      navigation.navigate('ComingSoonStage' as any, {
-        stageName: stage.name,
-        message: 'This stage is being finalized. Check back shortly.',
-      });
+      Alert.alert(stage.name, 'This stage is being finalized. Check back shortly.');
     }
   };
 

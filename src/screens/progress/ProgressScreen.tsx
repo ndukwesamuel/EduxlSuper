@@ -2,7 +2,7 @@
 
 
 // ─── ProgressScreen.tsx ───────────────────────────────────────────
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -12,7 +12,9 @@ import {
   RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
+import { getPrepReadiness, type ReadinessPayload } from "../../services/prepClient";
 import { RootState } from "../../store/store";
 import {
   fetchProgress,
@@ -29,19 +31,25 @@ import CCCard from "../../components/CCCard";
 export default function ProgressScreen() {
   const user = useSelector((s: RootState) => s.auth.user);
   const [progress, setProgress] = useState<UserProgress | null>(null);
+  const navigation = useNavigation<any>();
+  const [prep, setPrep] = useState<ReadinessPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [freezeMsg, setFreezeMsg] = useState("");
 
   const load = async () => {
-    try {
-      setProgress(await fetchProgress());
-    } catch {}
+    await Promise.all([
+      fetchProgress().then(setProgress).catch(() => {}),
+      getPrepReadiness().then(setPrep).catch(() => {}),
+    ]);
   };
 
-  useEffect(() => {
-    load().finally(() => setLoading(false));
-  }, [user]);
+  // Tabs stay mounted, so reload each time the learner comes back here.
+  useFocusEffect(
+    useCallback(() => {
+      load().finally(() => setLoading(false));
+    }, [user?._id]),
+  );
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
@@ -79,6 +87,25 @@ export default function ProgressScreen() {
           />
         }
       >
+        {prep && (
+          <CCCard style={styles.section}>
+            <Text style={styles.sectionTitle}>Prep readiness</Text>
+            <Text style={{ fontSize: FontSize.bodySmall, color: Colors.textSecondary }}>
+              {prep.hasDiagnostic
+                ? `${prep.track.name}: ${prep.overall.currentAccuracyPct ?? 0}% now, target ${prep.overall.targetAccuracyPct}%`
+                : `${prep.track.name}: take the diagnostic to set your baseline`}
+            </Text>
+            <TouchableOpacity
+              style={styles.freezeBtn}
+              onPress={() => prep.hasDiagnostic
+                ? navigation.navigate("PrepProgress")
+                : navigation.navigate("DiagnosticRunner", { trackId: prep.track.id })}
+            >
+              <Text style={styles.freezeBtnText}>{prep.hasDiagnostic ? "See skills and reminders" : "Take the diagnostic"}</Text>
+            </TouchableOpacity>
+          </CCCard>
+        )}
+
         {progress ? (
           <>
             {/* Streak */}

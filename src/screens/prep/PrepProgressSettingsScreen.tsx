@@ -122,6 +122,9 @@ export default function PrepProgressSettingsScreen() {
           />
         }
       >
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#1D4ED8', marginBottom: 12 }}>← Back</Text>
+        </TouchableOpacity>
         <Text style={styles.kicker}>HABIT & PROOF LOOP</Text>
         <Text style={styles.title}>Readiness & Nudge Settings</Text>
 

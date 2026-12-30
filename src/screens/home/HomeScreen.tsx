@@ -16,6 +16,7 @@ import {
   getSubjects, DrillSubject,
   getProfileStatus, getProfile,
 } from "../../../config/client";
+import { getPrepReadiness, type ReadinessPayload } from "../../services/prepClient";
 import { fetchTodos, TodoItem } from "../../services/todoService";
 import { Colors } from "../../theme";
 import { AppStackParamList } from "../../navigation/types";
@@ -189,6 +190,7 @@ export default function HomeScreen() {
   const [progress,         setProgress]         = useState<UserProgress | null>(null);
   const [subjects,         setSubjects]         = useState<DrillSubject[]>([]);
   const [homeTodos,        setHomeTodos]        = useState<TodoItem[]>([]);
+  const [prep,             setPrep]             = useState<ReadinessPayload | null>(null);
   const [refreshing,       setRefreshing]       = useState(false);
   const [showPersonaModal, setShowPersonaModal] = useState(false);
 
@@ -223,20 +225,17 @@ export default function HomeScreen() {
     }
   };
 
-  useEffect(() => {
-    setRefreshing(true);
-    loadData().finally(() => setRefreshing(false));
-  }, [user]);
-
+  // Tabs stay mounted: reload on focus so XP, streak, tasks and Prep are current.
   useFocusEffect(
     useCallback(() => {
-      fetchTodos().then(setHomeTodos);
-    }, [])
+      loadData();
+      getPrepReadiness().then(setPrep).catch(() => {}); // the rest of Home works without it
+    }, [user?._id])
   );
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadData();
+    await Promise.all([loadData(), getPrepReadiness().then(setPrep).catch(() => {})]);
     setRefreshing(false);
   };
 
@@ -502,11 +501,51 @@ export default function HomeScreen() {
             </View>
           </TouchableOpacity>
 
-          {/* ── SPECIALIST TRACKS — graduate only ───────────────── */}
-{persona === 'graduate' && (
+          {/* ── PREP-TO-STANDARD ────────────────────────────────── */}
+          <Text style={s.sec}>PREP-TO-STANDARD</Text>
+          <TouchableOpacity
+            style={s.continueCard}
+            onPress={() => prep?.hasDiagnostic
+              ? navigation.navigate('MicroDrillPlayer', { trackId: prep.track.id })
+              : navigation.navigate('MainTabs', { screen: 'Prep' } as any)}
+            activeOpacity={0.85}
+          >
+            <View style={[s.continueIcon, { backgroundColor: '#DBEAFE' }]}>
+              <Text style={{ fontSize: 24 }}>🎯</Text>
+            </View>
+            <View style={s.continueBody}>
+              <Text style={s.continueEyebrow}>{prep?.hasDiagnostic ? "TODAY'S DRILL" : 'START HERE'}</Text>
+              <Text style={s.continueName} numberOfLines={1}>{prep?.track.name ?? 'Job-test practice'}</Text>
+              <Text style={s.continueMeta}>
+                {prep?.hasDiagnostic
+                  ? `${prep.overall.currentAccuracyPct ?? 0}% now · target ${prep.overall.targetAccuracyPct}%`
+                  : 'Find your weak spots in 12 questions'}
+              </Text>
+            </View>
+            <View style={s.continueBtn}>
+              <Text style={s.continueBtnText}>{prep?.hasDiagnostic ? 'Drill →' : 'Start →'}</Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* ── SPECIALIST TRACKS ───────────────────────────────── */}
   <>
     <Text style={s.sec}>SPECIALIST TRACKS</Text>
     <View style={s.tracksRow}>
+
+      <TouchableOpacity
+        style={[s.trackCard, s.trackLight]}
+        onPress={() => navigation.navigate('BankReady')}
+        activeOpacity={0.88}
+      >
+        <View style={s.trackTopRow}>
+          <View style={[s.trackIcon, s.trackIconLight]}>
+            <Text style={{ fontSize: 18 }}>🏦</Text>
+          </View>
+        </View>
+        <Text style={[s.trackName, { color: "#0F172A" }]}>Banking Exams</Text>
+        <Text style={[s.trackDesc, { color: "#64748B" }]}>Timed aptitude practice</Text>
+        <Text style={[s.trackCta, { color: "#4F46E5" }]}>Start →</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={[s.trackCard, s.trackLight]}
@@ -522,12 +561,11 @@ export default function HomeScreen() {
           </View>
         </View>
         <Text style={[s.trackName, { color: "#0F172A" }]}>Company Tracks</Text>
-        <Text style={[s.trackDesc, { color: "#64748B" }]}>Shell, KPMG, PwC simulations</Text>
+        <Text style={[s.trackDesc, { color: "#64748B" }]}>Practice tests by company</Text>
         <Text style={[s.trackCta, { color: "#4F46E5" }]}>Explore →</Text>
       </TouchableOpacity>
     </View>
   </>
-)}
 
           {/* ── COMING SOON — graduate only ─────────────────────── */}
           {persona === 'graduate' && (

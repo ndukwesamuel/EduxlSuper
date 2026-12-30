@@ -2,7 +2,7 @@
 // "Show Me the Exact Bar" — pick Office/Graduate Trainee OR
 // Hands-on/Vocational/Health, see hurdles, benchmarks & eliminators.
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { AppStackParamList } from '../../navigation/types';
 import {
@@ -57,9 +57,12 @@ export default function TrackBlueprintScreen() {
     }
   };
 
-  useEffect(() => {
-    loadAll().finally(() => setLoading(false));
-  }, []);
+  // The tab stays mounted, so refresh after a drill or diagnostic.
+  useFocusEffect(
+    useCallback(() => {
+      loadAll().finally(() => setLoading(false));
+    }, []),
+  );
 
   const handleSelectTrack = async (id: TrackId) => {
     setSelectedId(id);
@@ -230,6 +233,14 @@ export default function TrackBlueprintScreen() {
                 </TouchableOpacity>
               </View>
             </View>
+
+            <TouchableOpacity
+              style={[styles.sectionCard, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
+              onPress={() => navigation.navigate('PrepProgress')}
+            >
+              <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>Readiness & reminders</Text>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: active.accentColor }}>Open →</Text>
+            </TouchableOpacity>
 
             {/* What you must pass */}
             <View style={styles.sectionCard}>

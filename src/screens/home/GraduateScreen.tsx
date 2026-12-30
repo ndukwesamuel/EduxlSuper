@@ -73,7 +73,7 @@ export default function CompanyTracksScreen() {
       >
 
         <Text style={styles.title}>Company{'\n'}Prep Tracks</Text>
-        <Text style={styles.sub}>Company-specific test simulations — exact formats, difficulty, and context used by each employer's screening platform.</Text>
+        <Text style={styles.sub}>Practice tests by company, plus banking exams. This is independent practice material, not made or approved by these employers.</Text>
 
         <View style={styles.liveLabel}>
           <View style={styles.liveDot} />

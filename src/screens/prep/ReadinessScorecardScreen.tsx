@@ -25,7 +25,7 @@ export default function ReadinessScorecardScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <TouchableOpacity onPress={() => navigation.navigate('MainTabs')}>
+        <TouchableOpacity onPress={() => navigation.navigate('MainTabs' as any, { screen: 'Prep' } as any)}>
           <Text style={styles.backText}>← Track Blueprint</Text>
         </TouchableOpacity>
 

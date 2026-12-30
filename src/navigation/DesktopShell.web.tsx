@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { RootState } from '../store/store';
 import { navigationRef } from './navigationRef';
-import { GraduateIcon, HomeIcon, LearnIcon, ProfileIcon, ProgressIcon } from './BottomTabNavigator';
+import { GraduateIcon, HomeIcon, LearnIcon, ProfileIcon, ProgressIcon, TargetIcon } from './BottomTabNavigator';
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../theme';
 import { useWideWeb } from '../hooks/useWideWeb';
 import InstallBanner from '../platform/InstallBanner';
@@ -19,7 +19,7 @@ import InstallBanner from '../platform/InstallBanner';
 const SIDEBAR_WIDTH = 240;
 const CONTENT_MAX_WIDTH = 1000;
 
-type Section = 'Home' | 'Drill' | 'Studio' | 'VoiceInterview' | 'Progress' | 'Profile' | 'Help';
+type Section = 'Home' | 'DrillPad' | 'Prep' | 'CompanyTracks' | 'BankReady' | 'TodoList' | 'Progress' | 'Profile' | 'Help';
 type IconProps = { color: string; size?: number };
 
 function TodoIcon({ color, size = 24 }: IconProps) {
@@ -28,6 +28,16 @@ function TodoIcon({ color, size = 24 }: IconProps) {
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M9 11l3 3L22 4" />
       <Path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+    </Svg>
+  );
+}
+
+function BankIcon({ color, size = 24 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3 10l9-6 9 6" />
+      <Path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18" />
     </Svg>
   );
 }
@@ -44,11 +54,13 @@ function HelpIcon({ color, size = 24 }: IconProps) {
 }
 
 const MAIN_ITEMS: { key: Section; label: string; Icon: React.ComponentType<IconProps> }[] = [
-  { key: 'Home',           label: 'Tracks',     Icon: HomeIcon },
-  { key: 'Drill',          label: 'Daily Drill', Icon: LearnIcon },
-  { key: 'Studio',         label: 'Task Studio', Icon: GraduateIcon },
-  { key: 'VoiceInterview', label: 'Voice Sim',  Icon: TodoIcon },
-  { key: 'Progress',       label: 'Readiness',  Icon: ProgressIcon },
+  { key: 'Home',          label: 'Home',           Icon: HomeIcon },
+  { key: 'DrillPad',      label: 'DrillPad',       Icon: LearnIcon },
+  { key: 'Prep',          label: 'Prep',           Icon: TargetIcon },
+  { key: 'CompanyTracks', label: 'Company Tracks', Icon: GraduateIcon },
+  { key: 'BankReady',     label: 'Banking Exams',  Icon: BankIcon },
+  { key: 'TodoList',      label: 'To-Do',          Icon: TodoIcon },
+  { key: 'Progress',      label: 'Progress',       Icon: ProgressIcon },
 ];
 
 const FOOTER_ITEMS: typeof MAIN_ITEMS = [
@@ -56,11 +68,12 @@ const FOOTER_ITEMS: typeof MAIN_ITEMS = [
   { key: 'Help',    label: 'Help',    Icon: HelpIcon },
 ];
 
-const TAB_SECTIONS: Section[] = ['Home', 'Drill', 'Studio', 'Progress', 'Profile'];
+const TAB_SECTIONS: Section[] = ['Home', 'DrillPad', 'Prep', 'CompanyTracks', 'Progress', 'Profile'];
 
 // Pushed screens light up the sidebar item they belong to.
-const DRILLPAD_SCREENS = /^(MicroDrillPlayer|DiagnosticRunner|ReadinessScorecard)/;
-const TRACK_SCREENS = /^(WorkplaceStudio)/;
+const DRILLPAD_SCREENS = /^(Drill|Flashcard|AILesson|Podcast|Subject|Whiteboard|LectureVideo|PracticeSession|AiQuiz)/;
+const PREP_SCREENS = /^(MicroDrillPlayer|DiagnosticRunner|ReadinessScorecard|WorkplaceStudio|VoiceInterview|PrepProgress)/;
+const COMPANY_SCREENS = /^(Company|AptitudeTestStage)/;
 
 function activeRouteNames(state: any): string[] {
   const names: string[] = [];
@@ -78,12 +91,14 @@ function sectionFor(names: string[]): Section | null {
   if (tabsAt >= 0) return (names[tabsAt + 1] as Section) ?? 'Home';
   // Before any navigation the nested state isn't built yet: we're on Home.
   if (names.length <= 1) return 'Home';
+  // BankReady is its own nested stack, so match it before its inner screens.
+  if (names.includes('BankReady')) return 'BankReady';
   const screen = names[names.length - 1];
-  if (screen === 'VoiceInterview') return 'VoiceInterview';
   if (screen === 'Help') return 'Help';
-  if (screen === 'PrepProgress') return 'Progress';
-  if (DRILLPAD_SCREENS.test(screen)) return 'Drill';
-  if (TRACK_SCREENS.test(screen)) return 'Studio';
+  if (screen === 'TodoList' || screen === 'TaskDetail') return 'TodoList';
+  if (PREP_SCREENS.test(screen)) return 'Prep';
+  if (DRILLPAD_SCREENS.test(screen)) return 'DrillPad';
+  if (COMPANY_SCREENS.test(screen)) return 'CompanyTracks';
   return null;
 }
 

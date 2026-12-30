@@ -9,10 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTabParamList } from "./types";
 import { Colors, FontSize, Shadows } from "../theme";
 import { useWideWeb } from "../hooks/useWideWeb";
+import HomeScreen from "../screens/home/HomeScreen";
+import GraduateScreen from "../screens/home/GraduateScreen";
+import ProgressScreen from "../screens/progress/ProgressScreen";
 import TrackBlueprintScreen from "../screens/prep/TrackBlueprintScreen";
-import MicroDrillPlayerScreen from "../screens/prep/MicroDrillPlayerScreen";
-import WorkplaceStudioScreen from "../screens/prep/WorkplaceStudioScreen";
-import PrepProgressSettingsScreen from "../screens/prep/PrepProgressSettingsScreen";
+import DrillPadHomeScreen from "../screens/drillpad/DrillPadHomeScreen";
 import ProfileScreen from "../screens/profile/ProfileScreen";
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -35,6 +36,17 @@ export function LearnIcon({ color, size = 24 }: { color: string; size?: number }
       stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
       <Path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </Svg>
+  );
+}
+
+export function TargetIcon({ color, size = 24 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Circle cx="12" cy="12" r="10" />
+      <Circle cx="12" cy="12" r="6" />
+      <Circle cx="12" cy="12" r="2" />
     </Svg>
   );
 }
@@ -95,8 +107,9 @@ export default function BottomTabNavigator() {
           const size = 22;
           switch (route.name) {
             case "Home":     return <HomeIcon     color={color} size={size} />;
-            case "Drill":    return <LearnIcon    color={color} size={size} />;
-            case "Studio":   return <GraduateIcon color={color} size={size} />;
+            case "DrillPad": return <LearnIcon    color={color} size={size} />;
+            case "Prep":     return <TargetIcon   color={color} size={size} />;
+            case "CompanyTracks": return <GraduateIcon color={color} size={size} />;
             case "Progress": return <ProgressIcon color={color} size={size} />;
             case "Profile":  return <ProfileIcon  color={color} size={size} />;
             default:         return null;
@@ -104,11 +117,12 @@ export default function BottomTabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Home"     component={TrackBlueprintScreen}       options={{ title: "Tracks" }} />
-      <Tab.Screen name="Drill"    component={MicroDrillPlayerScreen}     options={{ title: "Drill" }} />
-      <Tab.Screen name="Studio"   component={WorkplaceStudioScreen}      options={{ title: "Studio" }} />
-      <Tab.Screen name="Progress" component={PrepProgressSettingsScreen} options={{ title: "Readiness" }} />
-      <Tab.Screen name="Profile"  component={ProfileScreen}              options={{ title: "Profile" }} />
+      <Tab.Screen name="Home"          component={HomeScreen}           options={{ title: "Home" }} />
+      <Tab.Screen name="DrillPad"      component={DrillPadHomeScreen}   options={{ title: "DrillPad" }} />
+      <Tab.Screen name="Prep"          component={TrackBlueprintScreen} options={{ title: "Prep" }} />
+      <Tab.Screen name="CompanyTracks" component={GraduateScreen}       options={{ title: "Tracks" }} />
+      <Tab.Screen name="Progress"      component={ProgressScreen}       options={{ title: "Progress" }} />
+      <Tab.Screen name="Profile"       component={ProfileScreen}        options={{ title: "Profile" }} />
     </Tab.Navigator>
   );
 }

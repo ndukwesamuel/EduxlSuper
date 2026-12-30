@@ -365,7 +365,7 @@ export default function LoginScreen({ navigation }: Props) {
               {[
                 { icon: '🎯', label: 'DrillPad' },
                 { icon: '🏦', label: 'BankReady' },
-                { icon: '🏢', label: 'Shell Track' },
+                { icon: '🏢', label: 'Company Tracks' },
               ].map((t) => (
                 <View key={t.label} style={s.trustItem}>
                   <Text style={s.trustIcon}>{t.icon}</Text>
