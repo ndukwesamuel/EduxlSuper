@@ -1,0 +1,75 @@
+# Builds the Windows and Mac installers and publishes them to eduxl-downloads,
+# where the website's download buttons point.
+#
+# To release: raise "version" in desktop/package.json, commit, then
+#   git tag desktop-v1.2.3 && git push origin desktop-v1.2.3
+#
+# Needs the repo secret DOWNLOADS_TOKEN: a fine-grained GitHub token with
+# "Contents: read and write" on ndukwesamuel/eduxl-downloads only.
+name: Desktop release
+
+on:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the tag matches the app version
+        run: |
+          version=$(node -p 'require("./desktop/package.json").version')
+          if [ "$GITHUB_REF_NAME" != "desktop-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match desktop version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          npx --yes yarn@1.22.22 install --frozen-lockfile
+          npm ci --prefix desktop
+
+      - name: Check the code
+        run: npx tsc --noEmit
+
+      - name: Build the installers
+        run: npm run build:desktop
+
+      - name: Check the installers
+        working-directory: desktop/release
+        run: |
+          for app in mac-arm64/EduXL.app mac/EduXL.app; do
+            codesign --verify --deep --strict "$app"
+          done
+          hdiutil verify -quiet EduXL-Mac-arm64.dmg
+          hdiutil verify -quiet EduXL-Mac-x64.dmg
+          file EduXL-Windows.exe | grep -q "Nullsoft Installer"
+
+      - name: Publish to eduxl-downloads
+        working-directory: desktop/release
+        env:
+          GH_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}
+        run: |
+          gh release create "v$VERSION" \
+            --repo ndukwesamuel/eduxl-downloads \
+            --title "EduXL $VERSION" \
+            --notes "EduXL for Windows and Mac." \
+            --latest \
+            EduXL-Windows.exe EduXL-Mac-arm64.dmg EduXL-Mac-x64.dmg

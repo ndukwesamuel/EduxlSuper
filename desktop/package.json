@@ -1,7 +1,7 @@
 {
   "name": "eduxl-desktop",
   "productName": "EduXL",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "EduXL desktop app (Electron shell around the Expo web build)",
   "author": "EduXL",
   "private": true,
