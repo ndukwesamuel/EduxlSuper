@@ -11,7 +11,7 @@ import { Colors, FontSize, Shadows } from "../theme";
 import { useWideWeb } from "../hooks/useWideWeb";
 import HomeScreen from "../screens/home/HomeScreen";
 import ProgressScreen from "../screens/progress/ProgressScreen";
-import JobPrepScreen from "../screens/prep/JobPrepScreen";
+import JobPrepScreen from "../screens/home/GraduateScreen";
 import DrillPadHomeScreen from "../screens/drillpad/DrillPadHomeScreen";
 import ProfileScreen from "../screens/profile/ProfileScreen";
 

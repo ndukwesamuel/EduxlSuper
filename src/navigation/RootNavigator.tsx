@@ -57,14 +57,6 @@ import CompanyAptitudeTestStageScreen from '../screens/companytrack/CompanyAptit
 import TodoListScreen from '../screens/todo/TodoListScreen';
 import TaskDetailScreen from '../screens/todo/TaskDetailScreen';
 
-// ── Prep-to-Standard ─────────────────────────────────────────────
-import DiagnosticRunnerScreen     from '../screens/prep/DiagnosticRunnerScreen';
-import ReadinessScorecardScreen   from '../screens/prep/ReadinessScorecardScreen';
-import MicroDrillPlayerScreen     from '../screens/prep/MicroDrillPlayerScreen';
-import WorkplaceStudioScreen      from '../screens/prep/WorkplaceStudioScreen';
-import VoiceInterviewScreen       from '../screens/prep/VoiceInterviewScreen';
-import PrepProgressSettingsScreen from '../screens/prep/PrepProgressSettingsScreen';
-
 // ── Help ──────────────────────────────────────────────────────────
 import HelpScreen from '../screens/profile/HelpScreen';
 
@@ -90,14 +82,6 @@ function AppNavigator() {
     <AppStack.Navigator screenOptions={{ headerShown: false }}>
 
             <AppStack.Screen name="MainTabs" component={BottomTabNavigator} />
-
-      {/* ── Prep-to-Standard (opened from the Prep tab, Home and Progress) ── */}
-      <AppStack.Screen name="DiagnosticRunner"   component={DiagnosticRunnerScreen}   options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="ReadinessScorecard" component={ReadinessScorecardScreen} options={{ gestureEnabled: false }} />
-      <AppStack.Screen name="MicroDrillPlayer"   component={MicroDrillPlayerScreen} />
-      <AppStack.Screen name="WorkplaceStudio"    component={WorkplaceStudioScreen} />
-      <AppStack.Screen name="VoiceInterview"     component={VoiceInterviewScreen} />
-      <AppStack.Screen name="PrepProgress"       component={PrepProgressSettingsScreen} />
 
       {/* ── DrillPad ── */}
       <AppStack.Screen name="SubjectChat" component={SubjectChatScreen} />

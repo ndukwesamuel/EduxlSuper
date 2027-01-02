@@ -27,8 +27,7 @@ const BANK_READY_CARD = {
   brandColor: '#1D4ED8',
 };
 
-export default function CompanyTracksScreen({ embedded = false }: { embedded?: boolean }) {
-  const edges = embedded ? (['left', 'right'] as const) : undefined;
+export default function CompanyTracksScreen() {
   const navigation = useNavigation<Nav>();
   const [tracks, setTracks]         = useState<CompanyTrack[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -66,7 +65,7 @@ export default function CompanyTracksScreen({ embedded = false }: { embedded?: b
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={edges}>
+    <SafeAreaView style={styles.safe}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}

@@ -17,7 +17,7 @@ SubjectMaterials: { subjectId: string; subjectName: string };
 export type AppTabParamList = {
   Home:          undefined;
   DrillPad:      undefined;
-  Prep:          { section?: 'skills' | 'employers' } | undefined;
+  Prep:          undefined;
   Progress:      undefined;
   Profile:       undefined;
 };
@@ -109,14 +109,6 @@ CompanyHistory: { companyId: string };
   // ── To-Do List & Task Details ────────────────────────────────────
   TodoList: { category?: string } | undefined;
   TaskDetail: { taskId?: string; title?: string; category?: string } | undefined;
-
-  // ── Prep-to-Standard MVP v1 (7 core screens) ──────────────────────
-  DiagnosticRunner: { trackId: 'graduate-trainee' | 'vocational-health' };
-  ReadinessScorecard: { result: any; trackId: 'graduate-trainee' | 'vocational-health' };
-  MicroDrillPlayer: { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
-  WorkplaceStudio:  { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
-  VoiceInterview:   { trackId?: 'graduate-trainee' | 'vocational-health' } | undefined;
-  PrepProgress:     undefined;
 
   Help: undefined;
 };

@@ -97,14 +97,6 @@ export default function ProfileScreen() {
             <Text style={styles.infoLabel}>Version</Text>
             <Text style={styles.infoValue}>{Constants.expoConfig?.version ?? "—"}</Text>
           </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Programme</Text>
-            <Text style={styles.infoValue}>Prep-to-Standard</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Tracks</Text>
-            <Text style={styles.infoValue}>Office · Health & Trades</Text>
-          </View>
         </CCCard>
 
         {/* Study focus */}

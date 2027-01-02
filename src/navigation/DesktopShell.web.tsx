@@ -60,7 +60,6 @@ const TAB_SECTIONS: Section[] = ['Home', 'DrillPad', 'Prep', 'Progress', 'Profil
 
 // Pushed screens light up the sidebar item they belong to.
 const DRILLPAD_SCREENS = /^(Drill|Flashcard|AILesson|Podcast|Subject|Whiteboard|LectureVideo|PracticeSession|AiQuiz)/;
-const PREP_SCREENS = /^(MicroDrillPlayer|DiagnosticRunner|ReadinessScorecard|WorkplaceStudio|VoiceInterview|PrepProgress)/;
 const COMPANY_SCREENS = /^(Company|AptitudeTestStage)/;
 
 function activeRouteNames(state: any): string[] {
@@ -84,7 +83,6 @@ function sectionFor(names: string[]): Section | null {
   const screen = names[names.length - 1];
   if (screen === 'Help') return 'Help';
   if (screen === 'TodoList' || screen === 'TaskDetail') return 'TodoList';
-  if (PREP_SCREENS.test(screen)) return 'Prep';
   if (DRILLPAD_SCREENS.test(screen)) return 'DrillPad';
   if (COMPANY_SCREENS.test(screen)) return 'Prep';
   return null;
