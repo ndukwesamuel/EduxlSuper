@@ -60,7 +60,12 @@ CompanyHistory: { companyId: string };
   // ── DrillPad ──────────────────────────────────────────────────────
   DrillSubject:      { subjectId: string; subjectName: string };
   DrillAddQuestions: { subjectId: string; subjectName: string };
-  DrillSession:      { subjectId: string; subjectName: string; mode: 'practice' | 'exam' | 'weak' };
+  DrillSession:      { subjectId: string; subjectName: string; mode: 'practice' | 'exam' | 'weak'; count?: number; balanced?: boolean; adaptive?: boolean; sections?: string[] };
+  StudyPicker:       { subjectId: string; subjectName: string };
+  Scenario:          { subjectId: string };
+  Pathways:          undefined;
+  SkillsProfile:     undefined;
+  Groups:            undefined;
   DrillResults:      { result: DrillSessionResult; subjectId: string; subjectName: string; mode: 'practice' | 'exam' | 'weak' };
   Flashcard:         { subjectId: string; subjectName: string };
   AILesson:          { subjectId: string; subjectName: string };

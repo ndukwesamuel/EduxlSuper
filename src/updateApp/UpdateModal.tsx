@@ -1,4 +1,5 @@
 // src/components/UpdateModal.tsx
+import { toastError } from "../utils/toastError";
 import React from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet, Linking, Platform } from "react-native";
 
@@ -17,7 +18,7 @@ export default function UpdateModal({ visible, force, message, onClose }: Props)
         : "https://play.google.com/store/apps/details?id=com.pause_point.PausePoint&hl=en";
 
     Linking.openURL(url).catch((err) =>
-      console.error("Error opening store link:", err),
+      toastError("Error opening store link", err),
     );
   };
 

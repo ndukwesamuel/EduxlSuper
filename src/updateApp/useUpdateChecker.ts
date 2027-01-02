@@ -1,3 +1,4 @@
+import { toastError } from "../utils/toastError";
 
 // src/updateApp/useUpdateChecker.ts
 import { useEffect, useState } from "react";
@@ -18,9 +19,6 @@ export function useUpdateChecker() {
 
   const currentVersion = Constants.expoConfig?.version 
 
-  console.log({
-    aaa:currentVersion
-  });
   
 
   useEffect(() => {
@@ -29,7 +27,6 @@ export function useUpdateChecker() {
         const res = await fetch(`${API_BASEURL}updateapp`);
         const data = await res.json();
 
-        console.log("Update check response:", data);
 
         // Actual backend shape: { status, service, timestamp, version, forceUpdate }
         const backendVersion = data?.version;
@@ -63,7 +60,7 @@ export function useUpdateChecker() {
           await AsyncStorage.setItem(LAST_SHOWN_KEY, String(now));
         }
       } catch (err) {
-        console.log("Update check failed:", err);
+        toastError("Update check failed", err);
       }
     };
 

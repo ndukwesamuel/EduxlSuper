@@ -11,13 +11,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import * as DocumentPicker from 'expo-document-picker';
+import { uploadVideo } from '../../services/videoUpload';
 import { AppStackParamList } from '../../navigation/types';
 import CCLoader from '../../components/CCLoader';
 import {
   getLectureVideos,
   getDueReview,
   getLectureVideo,
-  uploadLectureVideo,
   deleteLectureVideo,
   LectureVideo,
 } from '../../../config/client';
@@ -54,6 +54,7 @@ export default function LectureVideoLibraryScreen() {
   const [videos, setVideos]   = useState<LectureVideo[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [dueCount, setDueCount] = useState(0);
 
   const load = useCallback(async () => {
@@ -82,17 +83,11 @@ export default function LectureVideoLibraryScreen() {
       const file = result.assets[0];
       setUploading(true);
 
-      const formData = new FormData();
-      formData.append('file', {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType || 'video/mp4',
-      } as any);
-      formData.append('title', file.name.replace(/\.[^/.]+$/, '') || subjectName);
-
-      // Returns almost immediately with status: 'uploading' — the polling
-      // effect below picks it up and moves the card to 'ready'/'failed'.
-      const video = await uploadLectureVideo(subjectId, formData);
+      setProgress(0);
+      // Goes straight to video storage in chunks; transcription then runs on
+      // the server and the polling effect below tracks it.
+      const title = file.name.replace(/\.[^/.]+$/, '') || subjectName;
+      const video = await uploadVideo(subjectId, file, title, setProgress);
       setVideos((prev) => [video, ...prev]);
     } catch (err: any) {
       Alert.alert('Upload failed', err?.response?.data?.message || err?.message || 'Could not start the upload. Try again.');
@@ -257,7 +252,7 @@ export default function LectureVideoLibraryScreen() {
           activeOpacity={0.85}
         >
           {uploading ? (
-            <ActivityIndicator color="#fff" />
+            <Text style={styles.btnPrimaryText}>Uploading {Math.round(progress * 100)}% — keep this screen open</Text>
           ) : (
             <Text style={styles.btnPrimaryText}>+ Upload Lecture Video</Text>
           )}

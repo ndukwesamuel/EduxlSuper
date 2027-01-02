@@ -9,7 +9,7 @@
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
-const { app, BrowserWindow, Menu, net, protocol, shell } = require('electron');
+const { app, BrowserWindow, Menu, net, protocol, shell, dialog } = require('electron');
 
 const WEB_DIR = path.join(__dirname, 'web');
 const APP_ORIGIN = 'app://eduxl';
@@ -76,7 +76,6 @@ async function loadApp(win) {
       if (up) fs.writeFileSync(liveMarker(), '');
       return;
     } catch (err) {
-      console.warn('Live app did not load, using the built-in copy:', err.message);
     }
   }
   if (!win.isDestroyed()) await win.loadURL(`${APP_ORIGIN}/`);
@@ -114,7 +113,7 @@ function createWindow() {
     }
   });
 
-  loadApp(win).catch((err) => console.error('EduXL failed to load:', err));
+  loadApp(win).catch((err) => dialog.showErrorBox('EduXL failed to load', String(err?.message || err)));
   if (devUrl) win.webContents.openDevTools({ mode: 'detach' });
   return win;
 }

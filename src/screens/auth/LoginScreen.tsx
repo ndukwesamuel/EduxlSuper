@@ -130,10 +130,6 @@ export default function LoginScreen({ navigation }: Props) {
         ? await loginUser(email.trim(), password)
         : await registerUser(name.trim(), email.trim(), password);
 
-      console.log("\n==========================================");
-      console.log(`📥 ${mode.toUpperCase()} SUCCESSFUL RESPONSE:`);
-      console.log(JSON.stringify(data, null, 2));
-      console.log("==========================================\n");
 
       dispatch(setUser({ user: data.user, token: data.token }));
       

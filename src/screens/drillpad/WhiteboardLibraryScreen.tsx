@@ -206,7 +206,6 @@
 //   const subjectId   = route.params?.subjectId  
 //   const subjectName = route.params?.subjectName 
 
-// console.log('WhiteboardLibraryScreen mounted with subjectId:', subjectId, 'and subjectName:', subjectName);
 //   const [videos, setVideos]   = useState<WhiteboardVideo[]>([]);
 //   const [loading, setLoading] = useState(true);
 //   const [error, setError]     = useState<string | null>(null);
@@ -215,7 +214,6 @@
 //     try {
 //       setError(null);
 //       const data = await getWhiteboardVideos(subjectId);
-//       console.log('Fetched videos:', data);
 //       setVideos(data);
 //     } catch (e: any) {
 //       setError(e?.response?.data?.message ?? 'Could not load videos. Please try again.');

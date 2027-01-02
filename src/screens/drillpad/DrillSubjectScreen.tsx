@@ -14,6 +14,8 @@ import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { AppStackParamList } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing, Shadows } from '../../theme';
 import CCLoader from '../../components/CCLoader';
+import { SubjectPlanCard, UploadSheet } from '../../components/SubjectTools';
+import { cached, saveForOffline } from '../../services/offline';
 import { getSubject, getDrillStats, sendSubjectChat, generateCourseQuiz, getSubjectMaterials } from '../../../config/client';
 
 type Nav   = NativeStackNavigationProp<AppStackParamList>;
@@ -97,6 +99,7 @@ export default function DrillSubjectScreen() {
   const [fileCount, setFileCount]   = useState(0);
   const [linkCount, setLinkCount]   = useState(0);
   const [generatingQuiz, setGeneratingQuiz] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
 
   // Chat state
   const [chatOpen, setChatOpen]     = useState(false);
@@ -109,7 +112,7 @@ export default function DrillSubjectScreen() {
     if (fileCount === 0 && linkCount === 0) {
       Alert.alert(
         'Upload Material First',
-        'Please upload PDFs or links for this course first so the AI can analyze your materials and generate the 50-question quiz.',
+        'Please upload PDFs or links for this subject first so the AI can analyze your materials and generate the 50-question quiz.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Upload Material', onPress: () => navigation.navigate('SubjectMaterials', { subjectId, subjectName }) }
@@ -140,8 +143,8 @@ export default function DrillSubjectScreen() {
   const load = async () => {
     try {
       const [s, st, materials] = await Promise.all([
-        getSubject(subjectId),
-        getDrillStats(subjectId),
+        cached(`subject:${subjectId}`, () => getSubject(subjectId)),
+        cached(`stats:${subjectId}`, () => getDrillStats(subjectId)),
         getSubjectMaterials(subjectId).catch(() => [] as Awaited<ReturnType<typeof getSubjectMaterials>>),
       ]);
       setSubject(s);
@@ -149,8 +152,9 @@ export default function DrillSubjectScreen() {
       const links = materials.filter((m) => m.sourceType === 'link').length;
       setFileCount(materials.length - links);
       setLinkCount(links);
+      saveForOffline(subjectId).catch(() => {}); // keep the offline copy current
     } catch {
-      Alert.alert('Error', 'Could not load course');
+      Alert.alert('Error', 'Could not load subject');
     }
   };
 
@@ -202,7 +206,7 @@ export default function DrillSubjectScreen() {
 
     Alert.alert(
       'No questions',
-      'Add study material or questions to this course first.',
+      'Add study material or questions to this subject first.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Add material', onPress: () => navigation.navigate('SubjectMaterials', { subjectId, subjectName }) },
@@ -268,6 +272,7 @@ export default function DrillSubjectScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <UploadSheet visible={uploadOpen} onClose={() => setUploadOpen(false)} subjectId={subjectId} subjectName={subjectName} />
       {generatingQuiz && (
         <View style={styles.genOverlay}>
           <ActivityIndicator size="large" color={Colors.brand} />
@@ -283,11 +288,11 @@ export default function DrillSubjectScreen() {
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
             <BackIcon />
-            <Text style={styles.backText}>My Courses</Text>
+            <Text style={styles.backText}>My Subjects</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.uploadBtn}
-            onPress={() => navigation.navigate('DrillAddQuestions', { subjectId, subjectName })}
+            onPress={() => setUploadOpen(true)}
           >
             <UploadIcon />
             <Text style={styles.uploadBtnText}>Upload</Text>
@@ -297,7 +302,7 @@ export default function DrillSubjectScreen() {
 
         {/* ── Course name ── */}
         <View style={styles.heroWrap}>
-          <Text style={styles.courseLabel}>COURSE</Text>
+          <Text style={styles.courseLabel}>SUBJECT</Text>
           <Text style={styles.courseName}>{subjectName}</Text>
 
           {/* Stats row */}
@@ -347,6 +352,8 @@ export default function DrillSubjectScreen() {
           </View>
         </View>
 
+        <SubjectPlanCard subject={subject} subjectId={subjectId} subjectName={subjectName} onChange={load} />
+
         {/* ── STUDY section ── */}
         <Text style={styles.sectionLabel}>STUDY</Text>
         <View style={styles.grid}>
@@ -355,7 +362,7 @@ export default function DrillSubjectScreen() {
               <Text style={styles.gridEmoji}>🃏</Text>
             </View>
             <Text style={styles.gridTitle}>Flashcards</Text>
-            <Text style={styles.gridDesc}>Spaced repetition review</Text>
+            <Text style={styles.gridDesc}>Missed cards come back later</Text>
           </TouchableOpacity>
 
 
@@ -393,7 +400,7 @@ export default function DrillSubjectScreen() {
               <Text style={styles.gridEmoji}>🎥</Text>
             </View>
             <Text style={styles.gridTitle}>Lecture Videos</Text>
-            <Text style={styles.gridDesc}>Upload & chat with a recorded class</Text>
+            <Text style={styles.gridDesc}>Upload & practise from a class</Text>
           </TouchableOpacity>
 
           <TouchableOpacity

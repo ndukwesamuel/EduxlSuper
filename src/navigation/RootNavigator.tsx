@@ -23,6 +23,11 @@ import ResetPasswordScreen  from '../screens/auth/ResetPasswordScreen';
 import BottomTabNavigator from './BottomTabNavigator';
 
 // ── DrillPad (the learner's own subjects) ────────────────────────
+import ScenarioScreen from "../screens/drillpad/ScenarioScreen";
+import PathwaysScreen from "../screens/drillpad/PathwaysScreen";
+import SkillsProfileScreen from "../screens/drillpad/SkillsProfileScreen";
+import GroupsScreen from "../screens/drillpad/GroupsScreen";
+import StudyPickerScreen from "../screens/drillpad/StudyPickerScreen";
 import DrillSubjectScreen      from '../screens/drillpad/DrillSubjectScreen';
 import DrillAddQuestionsScreen from '../screens/drillpad/DrillAddQuestionsScreen';
 import DrillSessionScreen      from '../screens/drillpad/DrillSessionScreen';
@@ -96,6 +101,11 @@ function AppNavigator() {
 
       {/* ── DrillPad ── */}
       <AppStack.Screen name="SubjectChat" component={SubjectChatScreen} />
+      <AppStack.Screen name="StudyPicker"       component={StudyPickerScreen} />
+      <AppStack.Screen name="Scenario"          component={ScenarioScreen} />
+      <AppStack.Screen name="Pathways"          component={PathwaysScreen} />
+      <AppStack.Screen name="SkillsProfile"     component={SkillsProfileScreen} />
+      <AppStack.Screen name="Groups"            component={GroupsScreen} />
       <AppStack.Screen name="DrillSubject"      component={DrillSubjectScreen} />
       <AppStack.Screen name="DrillAddQuestions" component={DrillAddQuestionsScreen} />
       <AppStack.Screen name="DrillSession"      component={DrillSessionScreen}  options={{ gestureEnabled: false }} />

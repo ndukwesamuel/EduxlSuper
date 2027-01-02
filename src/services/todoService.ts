@@ -2,6 +2,7 @@
  * Todo Service for EduXL App
  * Communicates directly with Eduxl2 Backend API for Todo tasks & Push Notification Reminders.
  */
+import { toastError } from "../utils/toastError";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   fetchTodosApi,
@@ -43,7 +44,7 @@ export async function fetchTodos(): Promise<TodoItem[]> {
       return checkAndAutoNotify(apiTodos);
     }
   } catch (error) {
-    console.warn("⚠️ Eduxl2 backend fetch warning, using cached items:", error);
+    toastError("Eduxl2 backend fetch warning, using cached items", error);
   }
 
   // AsyncStorage cache fallback if offline — read-only fallback is fine here,
@@ -97,7 +98,7 @@ export async function addTodo(
     await updateCacheWithItem(created);
     return created;
   } catch (error) {
-    console.error("❌ Error creating todo on Eduxl2 backend:", error);
+    toastError("Error creating todo on Eduxl2 backend", error);
     store.dispatch(showToast({ message: "Couldn't create task. Check your connection and try again.", variant: "error" }));
     throw error;
   }
@@ -118,7 +119,7 @@ export async function updateTodoItem(id: string, updates: Partial<TodoItem>): Pr
     }
     return updated;
   } catch (error) {
-    console.error("❌ Error updating todo on Eduxl2 backend:", error);
+    toastError("Error updating todo on Eduxl2 backend", error);
     store.dispatch(showToast({ message: "Couldn't update task. Check your connection and try again.", variant: "error" }));
     throw error;
   }
@@ -142,7 +143,7 @@ export async function deleteTodoItem(id: string): Promise<boolean> {
   try {
     await deleteTodoApi(id);
   } catch (error) {
-    console.error("❌ Error deleting todo on Eduxl2 backend:", error);
+    toastError("Error deleting todo on Eduxl2 backend", error);
     store.dispatch(showToast({ message: "Couldn't delete task. Check your connection and try again.", variant: "error" }));
     throw error;
   }

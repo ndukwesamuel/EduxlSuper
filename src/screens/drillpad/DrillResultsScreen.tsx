@@ -179,6 +179,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing, Shadows } from '../../theme';
 import CCCard from '../../components/CCCard';
+import SourceLink from '../../components/SourceLink';
+import MistakeHelp from '../../components/MistakeHelp';
 
 type Nav   = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, 'DrillResults'>;
@@ -224,6 +226,12 @@ export default function DrillResultsScreen() {
           <Text style={styles.scoreMessage}>{scoreMessage}</Text>
           <Text style={styles.subjectLabel}>{subjectName} · {mode} mode</Text>
         </View>
+
+        {(result as any).offline && (
+          <Text style={[styles.subjectLabel, { textAlign: 'center', marginBottom: 12 }]}>
+            You are offline. This session is saved and will be sent when you reconnect.
+          </Text>
+        )}
 
         {/* XP earned */}
         {result.progress && result.progress.xpEarned > 0 && (
@@ -277,6 +285,8 @@ export default function DrillResultsScreen() {
                     <Text style={styles.wrongCorrect}>{wq.correctOption}</Text>
                   </View>
                 </View>
+                <SourceLink question={wq} />
+                <MistakeHelp questionId={wq.questionId} selected={wq.selectedOption} />
                 {wq.explanation && (
                   <View style={styles.explanationBox}>
                     <Text style={styles.explanationText}>💡 {wq.explanation}</Text>

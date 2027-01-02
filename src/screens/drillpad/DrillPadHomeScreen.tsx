@@ -12,7 +12,9 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { AppStackParamList } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing } from '../../theme';
-import { getSubjects, createSubject, DrillSubject } from '../../../config/client';
+import { getSubjects, createSubject, importSharedSubject, DrillSubject } from '../../../config/client';
+import { cached } from '../../services/offline';
+import TodayCard from '../../components/TodayCard';
 import CCButton from '../../components/CCButton';
 import CCLoader from '../../components/CCLoader';
 
@@ -91,10 +93,10 @@ export default function LearnScreen() {
 
   const load = async () => {
     try {
-      const data = await getSubjects();
+      const data = await cached('subjects', getSubjects);
       setCourses(data);
     } catch {
-      Alert.alert('Error', 'Could not load courses. Check your connection.');
+      Alert.alert('Error', 'Could not load subjects. Check your connection.');
     }
   };
 
@@ -112,7 +114,7 @@ export default function LearnScreen() {
   };
 
   const handleCreate = async () => {
-    if (!newName.trim()) return Alert.alert('Required', 'Enter a course name');
+    if (!newName.trim()) return Alert.alert('Required', 'Enter a subject name');
     setCreating(true);
     try {
       const course = await createSubject(newName.trim(), newDesc.trim() || undefined);
@@ -121,9 +123,25 @@ export default function LearnScreen() {
       setNewName('');
       setNewDesc('');
     } catch {
-      Alert.alert('Error', 'Could not create course');
+      Alert.alert('Error', 'Could not create subject');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const [joinOpen, setJoinOpen] = useState(false);
+  const [code, setCode]         = useState('');
+
+  const handleJoin = async () => {
+    if (!code.trim()) return;
+    try {
+      const copy = await importSharedSubject(code);
+      setJoinOpen(false);
+      setCode('');
+      await load();
+      navigation.navigate('DrillSubject', { subjectId: copy.subjectId, subjectName: copy.name });
+    } catch (err: any) {
+      Alert.alert('Could not join', err?.response?.data?.message || 'Check your connection and try again.');
     }
   };
 
@@ -156,9 +174,9 @@ export default function LearnScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>My Courses</Text>
+            <Text style={styles.title}>My Subjects</Text>
             <Text style={styles.subtitle}>
-              {courses.length} course{courses.length !== 1 ? 's' : ''} · keep pushing 💪
+              What are you preparing for?
             </Text>
           </View>
           <TouchableOpacity style={styles.addBtn} onPress={() => setModalVisible(true)}>
@@ -166,12 +184,44 @@ export default function LearnScreen() {
           </TouchableOpacity>
         </View>
 
+        <TodayCard />
+
+        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          {([['SkillsProfile', 'My skills'], ['Pathways', 'Learning paths'], ['Groups', 'Study groups']] as const).map(([screen, label]) => (
+            <TouchableOpacity
+              key={screen}
+              onPress={() => navigation.navigate(screen)}
+              style={{ flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '700', color: '#0F172A' }}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* ── Join a shared subject ── */}
+        <TouchableOpacity onPress={() => setJoinOpen(!joinOpen)} style={{ marginBottom: 12 }}>
+          <Text style={{ color: Colors.brand, fontWeight: '700' }}>Join with a code</Text>
+        </TouchableOpacity>
+        {joinOpen && (
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            <TextInput
+              style={[styles.input, { flex: 1 }]}
+              placeholder="Enter the code"
+              placeholderTextColor={Colors.textMuted}
+              autoCapitalize="characters"
+              value={code}
+              onChangeText={setCode}
+            />
+            <CCButton label="Add" onPress={handleJoin} />
+          </View>
+        )}
+
         {/* ── Search ── */}
         <View style={styles.searchBar}>
           <SearchIcon />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search courses..."
+            placeholder="Search subjects..."
             placeholderTextColor="#CBD5E1"
             value={search}
             onChangeText={setSearch}
@@ -189,7 +239,7 @@ export default function LearnScreen() {
               <Text style={styles.statChipIcon}>📚</Text>
               <View>
                 <Text style={styles.statChipVal}>{courses.length}</Text>
-                <Text style={styles.statChipLabel}>courses</Text>
+                <Text style={styles.statChipLabel}>subjects</Text>
               </View>
             </View>
             <View style={styles.statChip}>
@@ -215,11 +265,11 @@ export default function LearnScreen() {
         {courses.length === 0 && (
           <View style={styles.empty}>
             <Text style={styles.emptyIcon}>📖</Text>
-            <Text style={styles.emptyTitle}>No courses yet</Text>
+            <Text style={styles.emptyTitle}>What are you preparing for?</Text>
             <Text style={styles.emptyDesc}>
-              Create a course, add your questions from ChatGPT or any AI tool, and start drilling.
+              A professional exam, a job test or an interview. Add a subject, upload your books or videos, and start practising.
             </Text>
-            <CCButton label="Create your first course" onPress={() => setModalVisible(true)} />
+            <CCButton label="Create your first subject" onPress={() => setModalVisible(true)} />
           </View>
         )}
 
@@ -235,7 +285,7 @@ export default function LearnScreen() {
         {/* ── Course list ── */}
         {filtered.length > 0 && (
           <>
-            <Text style={styles.sectionLabel}>YOUR COURSES</Text>
+            <Text style={styles.sectionLabel}>YOUR SUBJECTS</Text>
             {filtered.map((course, index) => {
               const accent   = accentFor(index);
               const emoji    = emojiFor(index);
@@ -317,7 +367,7 @@ export default function LearnScreen() {
         {/* No search results */}
         {courses.length > 0 && filtered.length === 0 && (
           <View style={styles.noResults}>
-            <Text style={styles.noResultsText}>No courses match "{search}"</Text>
+            <Text style={styles.noResultsText}>No subjects match "{search}"</Text>
           </View>
         )}
 
@@ -325,7 +375,7 @@ export default function LearnScreen() {
       </ScrollView>
 
       {/* ── FAB — only once there's a list to add alongside; the empty state
-           above already has its own "Create your first course" CTA, so a
+           above already has its own "Create your first subject" CTA, so a
            second floating "+" there would just be a redundant tap target. */}
       {courses.length > 0 && (
         <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
@@ -346,16 +396,16 @@ export default function LearnScreen() {
 
             <View style={styles.sheetHeader}>
               <BookIcon color={Colors.brand} />
-              <Text style={styles.sheetTitle}>New Course</Text>
+              <Text style={styles.sheetTitle}>New Subject</Text>
             </View>
             <Text style={styles.sheetSub}>
-              Give your course a name — e.g. "Financial Accounting" or "Verbal Reasoning"
+              Name what you are preparing for — e.g. "ICAN Taxation" or "Graduate trainee test"
             </Text>
 
-            <Text style={styles.inputLabel}>Course name</Text>
+            <Text style={styles.inputLabel}>Subject name</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. Law of Contract"
+              placeholder="e.g. ACCA Financial Management"
               placeholderTextColor={Colors.textMuted}
               value={newName}
               onChangeText={setNewName}
@@ -365,7 +415,7 @@ export default function LearnScreen() {
             <Text style={[styles.inputLabel, { marginTop: 12 }]}>Description (optional)</Text>
             <TextInput
               style={styles.input}
-              placeholder="What is this course about?"
+              placeholder="What is this subject about?"
               placeholderTextColor={Colors.textMuted}
               value={newDesc}
               onChangeText={setNewDesc}

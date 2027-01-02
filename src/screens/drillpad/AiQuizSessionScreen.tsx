@@ -5,7 +5,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/types';
 import { Colors } from '../../theme';
-import { submitCourseQuizSession } from '../../../config/client';
+import { submitSession } from '../../services/offline';
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, 'AiQuizSession'>;
@@ -18,6 +18,7 @@ export default function AiQuizSessionScreen() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [startedAt] = useState(() => Date.now());
 
   const currentQuestion = questions[currentIndex];
 
@@ -57,14 +58,19 @@ export default function AiQuizSessionScreen() {
       };
     });
 
-    if (subjectId) {
+    // Questions from a subject are saved on the server, so answers count towards
+    // progress and review. A one-off quiz with no subject has no ids to record.
+    if (subjectId && questions.every((q: any) => q._id)) {
       try {
-        await submitCourseQuizSession(subjectId, {
-          score,
-          totalQuestions: questions.length,
-        });
-      } catch (err) {
-        console.log("Failed to save session to backend:", err);
+        await submitSession(
+          subjectId,
+          'practice',
+          questions.map((q: any, i: number) => ({ questionId: q._id, selectedOption: selectedAnswers[i] || '' })),
+          Math.round((Date.now() - startedAt) / 1000),
+          questions
+        );
+      } catch (err: any) {
+        Alert.alert('Results not saved', err?.response?.data?.message || 'This quiz could not be recorded.');
       }
     }
 

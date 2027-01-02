@@ -1,3 +1,4 @@
+import { toastError } from "./src/utils/toastError";
 import "./src/platform/polyfills"; // desktop/web patches; empty on phones
 import React, { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -17,7 +18,6 @@ import { displayIncomingNotification, setupNotifeeForegroundListener } from "./s
 function AppContent() {
   const { visible, force, message, dismiss } = useUpdateChecker();
 
-  console.log("Update modal state:", { visible, force, message });
 
   return (
     <>
@@ -39,7 +39,7 @@ export default function App() {
         setPhoneToken(fetchedToken);
       }
     } catch (error: any) {
-      console.error('Error getting new FCM token:', error?.message || error, error?.code ? `[code: ${error.code}]` : '');
+      toastError('Error getting new FCM token', error);
     }
   };
 
@@ -53,7 +53,6 @@ export default function App() {
 
         // 1. Foreground FCM Message listener -> Display Notifee local banner
         unsubscribeFCM = getFcm().onMessage(async (remoteMessage: any) => {
-          console.log("📱 Foreground FCM Message received:", remoteMessage);
           await displayIncomingNotification(remoteMessage);
         });
 
@@ -63,17 +62,15 @@ export default function App() {
         // 3. Handle Notification opened when app was running in background
         getFcm().onNotificationOpenedApp((remoteMessage: any) => {
           if (remoteMessage) {
-            console.log("📱 App opened from background notification:", remoteMessage);
           }
         });
 
         // 4. Handle Notification opened when app was killed / quit
         const initialNotification = await getFcm().getInitialNotification();
         if (initialNotification) {
-          console.log("📱 App opened from quit state notification:", initialNotification);
         }
       } catch (error) {
-        console.error("Error setting up FCM/Notifee:", error);
+        toastError("Error setting up FCM/Notifee", error);
       }
     };
 

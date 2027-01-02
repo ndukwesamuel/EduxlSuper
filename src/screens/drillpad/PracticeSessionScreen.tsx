@@ -16,11 +16,14 @@ import {
   getVideoPracticeSet,
   generateVideoPractice,
   getDueReview,
-  submitDrillSession,
+  getSubjects,
   PracticeQuestion,
   ReviewQuestion,
   DrillSessionResult,
 } from '../../../config/client';
+import { cached, dueFromCache, isOffline, submitSession } from '../../services/offline';
+import SourceLink from '../../components/SourceLink';
+import MistakeHelp from '../../components/MistakeHelp';
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -51,10 +54,21 @@ export default function PracticeSessionScreen() {
         const data = await getVideoPracticeSet(videoId, chapterTitle);
         setQuestions(data.questions);
       } else {
-        const data = await getDueReview(route.params?.subjectId);
-        const qs = data.questions as ReviewQuestion[];
-        setQuestions(qs);
-        if (qs[0]?.subjectId) setSubjectId(qs[0].subjectId);
+        try {
+          const data = await getDueReview(route.params?.subjectId);
+          const qs = data.questions as ReviewQuestion[];
+          setQuestions(qs);
+          if (qs[0]?.subjectId) setSubjectId(qs[0].subjectId);
+        } catch (err) {
+          if (!isOffline(err)) throw err;
+          const ids = route.params?.subjectId
+            ? [route.params.subjectId]
+            : (await cached('subjects', getSubjects)).map((s) => s._id);
+          const due = await dueFromCache(ids);
+          if (!due) throw err;
+          setQuestions(due.questions as any);
+          setSubjectId(due.subjectId);
+        }
       }
     } catch (err: any) {
       Alert.alert('Could not load questions', err?.response?.data?.message || err?.message || 'Try again.');
@@ -89,7 +103,7 @@ export default function PracticeSessionScreen() {
     setSubmitting(true);
     try {
       const payload = questions.map((q) => ({ questionId: q._id, selectedOption: answers[q._id] ?? '' }));
-      const res = await submitDrillSession(subjectId, 'practice', payload, Math.round((Date.now() - startedAt) / 1000));
+      const res = await submitSession(subjectId, 'practice', payload, Math.round((Date.now() - startedAt) / 1000), questions);
       setResult(res);
     } catch (err: any) {
       Alert.alert('Could not submit', err?.response?.data?.message || err?.message || 'Try again.');
@@ -124,6 +138,8 @@ export default function PracticeSessionScreen() {
               <Text style={styles.qText}>{w.question}</Text>
               <Text style={styles.wrongText}>Your answer: {w.selectedOption}  ·  Correct: {w.correctOption}</Text>
               {!!w.explanation && <Text style={styles.explain}>{w.explanation}</Text>}
+              {!w.source?.videoId && <SourceLink question={w} />}
+              <MistakeHelp questionId={w.questionId} selected={w.selectedOption} />
               {w.source?.videoId && (
                 <TouchableOpacity
                   style={styles.watchBtn}

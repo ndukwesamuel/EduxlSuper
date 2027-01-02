@@ -1,6 +1,7 @@
 
 
 // ─── CareerClarity API Client ─────────────────────────────────────
+import { toastError } from '../src/utils/toastError';
 import axios from "axios";
 import type {
   ModuleCategory,
@@ -41,51 +42,26 @@ api.interceptors.request.use((config) => {
 // ── Logger ────────────────────────────────────────────────────────
 api.interceptors.request.use(
   (config) => {
-    const method = config.method?.toUpperCase() ?? "?";
-    const url = (config.baseURL ?? "") + (config.url ?? "");
-    const params = config.params ? "?" + new URLSearchParams(config.params).toString() : "";
-    console.log(`\n╔══ 📤 REQUEST\n║  ${method} ${url}${params}`);
-    if (config.data) console.log("║  Body:", JSON.stringify(config.data, null, 2));
-    console.log("╚════════════════════════════════════════\n");
     return config;
   },
-  (error) => { console.error("REQUEST ERROR", error.message); return Promise.reject(error); },
+  (error) => { toastError("Request failed", error); return Promise.reject(error); },
 );
 
 api.interceptors.response.use(
   (response) => {
-    const method = response.config.method?.toUpperCase() ?? "?";
-    const url = (response.config.baseURL ?? "") + (response.config.url ?? "");
-    console.log(`\n╔══ 📥 RESPONSE\n║  ${method} ${url}\n║  Status: ${response.status}`);
-    console.log("║  Body:", JSON.stringify(response.data, null, 2));
-    console.log("╚════════════════════════════════════════\n");
     return response;
   },
   // (error) => {
   //   const method = error.config?.method?.toUpperCase() ?? "?";
   //   const url    = (error.config?.baseURL ?? "") + (error.config?.url ?? "");
-  //   console.error(`\n╔══ ❌ RESPONSE ERROR\n║  ${method} ${url}`);
   //   if (error.response) {
-  //     console.error(`║  Status: ${error.response.status}`);
-  //     console.error("║  Body:", JSON.stringify(error.response.data, null, 2));
   //   } else {
-  //     console.error(`║  Message: ${error.message}`);
   //   }
-  //   console.error("╚════════════════════════════════════════\n");
   //   return Promise.reject(error);
   // },
 
   (error) => {
-    const method = error.config?.method?.toUpperCase() ?? "?";
-    const url = (error.config?.baseURL ?? "") + (error.config?.url ?? "");
-    console.error(`\n╔══ ❌ RESPONSE ERROR\n║  ${method} ${url}`);
-    if (error.response) {
-      console.error(`║  Status: ${error.response.status}`);
-      console.error("║  Body:", JSON.stringify(error.response.data, null, 2));
-    } else {
-      console.error(`║  Message: ${error.message}`);
-    }
-    console.error("╚════════════════════════════════════════\n");
+    toastError("Request failed", error);
 
     // Auto-logout on 401
     if (error.response?.status === 401) {
@@ -271,6 +247,8 @@ export interface DrillSubject {
   bestScore: number | null;
   weakCount: number;
   updatedAt: string;
+  targetDate?: string;
+  shareCode?: string;
 }
 
 export interface DrillOption {
@@ -280,6 +258,11 @@ export interface DrillOption {
 
 export interface DrillQuestion {
   _id: string;
+  materialId?: string;
+  sectionIndex?: number;
+  sourcePage?: number;
+  videoId?: string;
+  nextReviewAt?: string | null;
   question: string;
   options: DrillOption[];
   correctOption: string;
@@ -903,9 +886,6 @@ export const generateCourseQuiz = (subjectId: string, count: number = 50): Promi
 export const getCourseQuestions = (subjectId: string, limit: number = 50, shuffle: boolean = true): Promise<any> =>
   api.get<{ success: boolean; data: any }>(`/drillpad/subjects/${subjectId}/questions?limit=${limit}&shuffle=${shuffle}`).then(unwrap);
 
-export const submitCourseQuizSession = (subjectId: string, sessionData: { score: number; totalQuestions: number; answers?: any[] }): Promise<any> =>
-  api.post<{ success: boolean; data: any }>(`/drillpad/subjects/${subjectId}/sessions`, sessionData).then(unwrap);
-
 // ── Lecture Videos  →  /api/v1/drillpad/.../lecture-videos  ─────────
 // A recorded lecture video the student uploads. The server transcribes it
 // once in the background (Deepgram), then derives chapters from that
@@ -1073,5 +1053,76 @@ export const getDueReview = (subjectId?: string): Promise<{ questions: ReviewQue
       params: subjectId ? { subjectId } : undefined,
     })
     .then(unwrap);
+
+// ── Study: coverage, sources, plan, sharing ─────────────────────────
+export interface StudySection {
+  materialId: string;
+  filename: string;
+  index: number;
+  title: string;
+  startPage?: number;
+  endPage?: number;
+  questionCount: number;
+}
+
+export interface QuestionSource {
+  type: 'material' | 'video';
+  filename?: string;
+  page?: number;
+  title?: string;
+  text?: string;
+  videoId?: string;
+  start?: number;
+}
+
+export interface TodayPlan {
+  totalDue: number;
+  goals: { subjectId: string; name: string; daysLeft: number; total: number; unseen: number; dailyTarget: number }[];
+}
+
+export type FlashcardRating = 'missed' | 'hard' | 'easy';
+
+export const getSections = (subjectId: string): Promise<StudySection[]> =>
+  api.get<any>(`/drillpad/subjects/${subjectId}/sections`, { timeout: 120_000 }).then((r) => r.data.data); // first call may re-read old PDFs
+
+export const generateFromSections = (subjectId: string, count: number, sections: { materialId: string; index: number }[]): Promise<any> =>
+  api.post<any>(`/drillpad/subjects/${subjectId}/generate-quiz`, { count, sections }, { timeout: 120_000 }).then((r) => r.data.data);
+
+export const getQuestionSet = (
+  subjectId: string,
+  params: { pool: string; limit: number; shuffle: boolean; balanced?: boolean; sections?: string }
+): Promise<DrillQuestion[]> => api.get<any>(`/drillpad/subjects/${subjectId}/questions`, { params }).then((r) => r.data.data);
+
+export const getQuestionSource = (questionId: string): Promise<QuestionSource> =>
+  api.get<any>(`/drillpad/questions/${questionId}/source`).then((r) => r.data.data);
+
+export const rateFlashcard = (questionId: string, rating: FlashcardRating): Promise<unknown> =>
+  api.post<any>(`/drillpad/questions/${questionId}/review`, { rating }).then((r) => r.data.data);
+
+export const getToday = (): Promise<TodayPlan> => api.get<any>('/drillpad/today').then((r) => r.data.data);
+
+export const setTargetDate = (subjectId: string, targetDate: string | null): Promise<DrillSubject> =>
+  api.put<any>(`/drillpad/subjects/${subjectId}/target-date`, { targetDate }).then((r) => r.data.data);
+
+export const shareSubject = (subjectId: string): Promise<{ code: string }> =>
+  api.post<any>(`/drillpad/subjects/${subjectId}/share`).then((r) => r.data.data);
+
+export const unshareSubject = (subjectId: string): Promise<unknown> =>
+  api.delete<any>(`/drillpad/subjects/${subjectId}/share`).then((r) => r.data.data);
+
+export const importSharedSubject = (code: string): Promise<{ subjectId: string; name: string; added: number }> =>
+  api.post<any>(`/drillpad/shared/${encodeURIComponent(code.trim())}/import`).then((r) => r.data.data);
+
+// ── Direct video upload ─────────────────────────────────────────────
+export interface UploadTicket {
+  uploadUrl: string;
+  fields: Record<string, string | number>;
+}
+
+export const getVideoUploadTicket = (subjectId: string): Promise<UploadTicket> =>
+  api.post<any>(`/drillpad/subjects/${subjectId}/lecture-videos/upload-ticket`).then((r) => r.data.data);
+
+export const completeVideoUpload = (subjectId: string, publicId: string, title: string): Promise<LectureVideo> =>
+  api.post<any>(`/drillpad/subjects/${subjectId}/lecture-videos/complete`, { publicId, title }, { timeout: 60_000 }).then((r) => r.data.data);
 
 export default api;

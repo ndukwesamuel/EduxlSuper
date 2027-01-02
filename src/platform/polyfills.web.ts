@@ -1,6 +1,7 @@
 // ─── Web/desktop runtime patches ──────────────────────────────────
 // Imported first thing in App.tsx. polyfills.ts (the native twin) is empty,
 // so none of this runs on iOS/Android.
+import { toastError } from "../utils/toastError";
 import { Alert } from 'react-native';
 import { showAlert } from './web/alerts';
 import { getPickedFile } from './web/documentPicker';
@@ -30,7 +31,7 @@ FormData.prototype.append = function (this: FormData, name: string, value: any, 
     if (value.uri.startsWith('data:')) {
       return originalAppend.call(this, name, dataUrlToBlob(value.uri, value.type), name_);
     }
-    console.warn(`[desktop] FormData: no file found for uri ${value.uri}`);
+    toastError(`[desktop] FormData: no file found for uri ${value.uri}`);
   }
   return filename === undefined
     ? originalAppend.call(this, name, value)

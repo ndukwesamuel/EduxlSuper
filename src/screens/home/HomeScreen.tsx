@@ -16,6 +16,7 @@ import {
   getSubjects, DrillSubject,
   getProfileStatus, getProfile,
 } from "../../../config/client";
+import TodayCard from "../../components/TodayCard";
 import { getPrepReadiness, type ReadinessPayload } from "../../services/prepClient";
 import { fetchTodos, TodoItem } from "../../services/todoService";
 import { Colors } from "../../theme";
@@ -443,7 +444,7 @@ export default function HomeScreen() {
           {/* ── MY COURSES (returning users only) ───────────────── */}
           {!isNewUser && subjects.length > 0 && (
             <>
-              <Text style={s.sec}>MY COURSES</Text>
+              <Text style={s.sec}>MY SUBJECTS</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.coursesRow}>
                 {subjects.map((sub, index) => {
                   const accent = accentFor(index);
@@ -474,6 +475,8 @@ export default function HomeScreen() {
               </ScrollView>
             </>
           )}
+
+          <TodayCard />
 
           {/* ── DRILLPAD CARD — visible to ALL ──────────────────── */}
           <Text style={s.sec}>YOUR STUDY COACH</Text>

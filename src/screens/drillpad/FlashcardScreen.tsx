@@ -81,7 +81,6 @@
 // // //   // ── 3D Flip ───────────────────────────────────────────────────
 // // //   const handleFlip = () => {
 
-// // //     console.log("you toch soemthing ");
     
 // // //     if (isFlipped) return;
 // // //     Animated.spring(flipAnim, {
@@ -1893,7 +1892,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/types';
-import { getDrillQuestions, flagQuestion, DrillQuestion } from '../../../config/client';
+import { DrillQuestion } from '../../../config/client';
+import { loadQuestions as loadSet, rateCard } from '../../services/offline';
 import { Colors, FontSize, Radius, Spacing } from '../../theme';
 
 type Nav   = NativeStackNavigationProp<AppStackParamList>;
@@ -1944,7 +1944,7 @@ export default function FlashcardScreen() {
 
   const loadQuestions = async () => {
     try {
-      const qs = await getDrillQuestions(subjectId, 'all', 20, true);
+      const qs = await loadSet(subjectId, { limit: 20 });
       if (qs.length === 0) {
         Alert.alert('No questions', 'Add questions first.', [
           { text: 'OK', onPress: () => navigation.goBack() },
@@ -1972,6 +1972,8 @@ export default function FlashcardScreen() {
     });
   };
 
+  const triggerRateRef = useRef<(rating: Rating) => void>(() => {});
+
   // ── Swipe gesture ─────────────────────────────────────────────
   const panResponder = useRef(
     PanResponder.create({
@@ -1987,9 +1989,9 @@ export default function FlashcardScreen() {
       },
       onPanResponderRelease: (_, g) => {
         if (g.dx > SWIPE_THRESHOLD) {
-          triggerRate('easy');
+          triggerRateRef.current('easy');
         } else if (g.dx < -SWIPE_THRESHOLD) {
-          triggerRate('missed');
+          triggerRateRef.current('missed');
         } else {
           Animated.parallel([
             Animated.spring(swipeX,    { toValue: 0, useNativeDriver: true }),
@@ -2011,14 +2013,9 @@ export default function FlashcardScreen() {
     const q        = questions[currentIdx];
     const newResults = [...results, { questionId: q._id, rating }];
 
-    // Save spaced repetition to backend
-    if (rating === 'missed') {
-      flagQuestion(q._id, 'isWeak', true).catch(() => {});
-    } else if (rating === 'easy') {
-      flagQuestion(q._id, 'isWeak', false).catch(() => {});
-    }
-    // hard = leave weak status unchanged
-    const isLast   = currentIdx === questions.length - 1;
+    const isLast     = currentIdx === questions.length - 1;
+    rateCard(q._id, rating); // schedules the card in spaced review
+
     const exitX    = rating === 'easy' ? SCREEN_WIDTH * 1.6 : -SCREEN_WIDTH * 1.6;
 
     Animated.parallel([
@@ -2040,6 +2037,8 @@ export default function FlashcardScreen() {
       Animated.timing(cardOpacity, { toValue: 1, duration: 220, useNativeDriver: true }).start();
     });
   };
+
+  triggerRateRef.current = triggerRate;
 
   // ── Hint opacities ────────────────────────────────────────────
   const easyHintOpacity = swipeX.interpolate({

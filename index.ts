@@ -1,3 +1,4 @@
+import { toastError } from "./src/utils/toastError";
 import { registerRootComponent } from "expo";
 import * as messagingPkg from "@react-native-firebase/messaging";
 import notifee, { EventType } from "@notifee/react-native";
@@ -17,18 +18,16 @@ const getFcm = () => {
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   const { notification, pressAction } = detail;
   if (type === EventType.PRESS) {
-    console.log("User pressed notification in background:", notification?.id, pressAction?.id);
   }
 });
 
 // Register Firebase background message handler
 try {
   getFcm().setBackgroundMessageHandler(async (remoteMessage: any) => {
-    console.log("📱 Background FCM Message received:", remoteMessage);
     await displayIncomingNotification(remoteMessage);
   });
 } catch (e) {
-  console.warn("Failed to set background message handler:", e);
+  toastError("Failed to set background message handler", e);
 }
 
 registerRootComponent(App);

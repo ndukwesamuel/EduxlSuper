@@ -1,3 +1,4 @@
+import { toastError } from "./toastError";
 import notifee, { AndroidImportance, EventType, TriggerType } from "@notifee/react-native";
 import { Platform } from "react-native";
 
@@ -28,7 +29,6 @@ export const displayIncomingNotification = async (remoteMessage: any) => {
     const title = remoteMessage?.notification?.title || remoteMessage?.data?.title || "EduXL Notification";
     const body = remoteMessage?.notification?.body || remoteMessage?.data?.body || "";
 
-    console.log("🔔 Displaying Notifee Notification:", { title, body, data: remoteMessage?.data });
 
     await notifee.displayNotification({
       title,
@@ -48,7 +48,7 @@ export const displayIncomingNotification = async (remoteMessage: any) => {
       },
     });
   } catch (error) {
-    console.error("❌ Error displaying Notifee notification:", error);
+    toastError("Error displaying Notifee notification", error);
   }
 };
 
@@ -77,7 +77,6 @@ export const scheduleTaskReminders = async (taskId: string, title: string, dueTi
           timestamp: trigger20mTime,
         }
       );
-      console.log(`⏰ Scheduled 20-min reminder for "${title}" at ${new Date(trigger20mTime).toLocaleTimeString()}`);
     }
 
     // 2. Schedule 5-minute prior reminder
@@ -97,10 +96,9 @@ export const scheduleTaskReminders = async (taskId: string, title: string, dueTi
           timestamp: trigger5mTime,
         }
       );
-      console.log(`🚨 Scheduled 5-min reminder for "${title}" at ${new Date(trigger5mTime).toLocaleTimeString()}`);
     }
   } catch (error) {
-    console.error("❌ Error scheduling Notifee task reminders:", error);
+    toastError("Error scheduling Notifee task reminders", error);
   }
 };
 
@@ -111,10 +109,8 @@ export const setupNotifeeForegroundListener = () => {
   return notifee.onForegroundEvent(({ type, detail }) => {
     switch (type) {
       case EventType.DISMISSED:
-        console.log("Notification dismissed:", detail.notification?.id);
         break;
       case EventType.PRESS:
-        console.log("Notification pressed:", detail.notification?.id, detail.notification?.data);
         break;
     }
   });

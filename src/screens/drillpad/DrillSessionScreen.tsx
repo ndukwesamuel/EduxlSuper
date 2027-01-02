@@ -13,7 +13,11 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing, Shadows } from '../../theme';
 import CCLoader from '../../components/CCLoader';
-import { getDrillQuestions, submitDrillSession, DrillQuestion } from  "../../../config/client"
+import { DrillQuestion } from  "../../../config/client"
+import { isOffline, loadQuestions as loadSet, submitSession } from '../../services/offline';
+import { getAdaptiveSet } from '../../services/learning';
+import MistakeHelp from '../../components/MistakeHelp';
+import SourceLink from '../../components/SourceLink';
 
 
 type Nav   = NativeStackNavigationProp<AppStackParamList>;
@@ -24,7 +28,7 @@ const EXAM_TIME_PER_Q = 60; // seconds per question in exam mode
 export default function DrillSessionScreen() {
   const navigation = useNavigation<Nav>();
   const route      = useRoute<Route>();
-  const { subjectId, subjectName, mode } = route.params;
+  const { subjectId, subjectName, mode, count, balanced, sections, adaptive } = route.params;
 
   const [questions, setQuestions]     = useState<DrillQuestion[]>([]);
   const [loading, setLoading]         = useState(true);
@@ -46,13 +50,16 @@ export default function DrillSessionScreen() {
   const loadQuestions = async () => {
     try {
       const pool = mode === 'weak' ? 'weak' : 'all';
-      const qs   = await getDrillQuestions(subjectId, pool, 10, true);
+      const local = () => loadSet(subjectId, { pool, limit: count ?? 10, balanced, sections });
+      const qs   = adaptive
+        ? await getAdaptiveSet(subjectId, count ?? 10).catch((err) => (isOffline(err) ? local() : Promise.reject(err)))
+        : await local();
       if (!qs || !Array.isArray(qs) || qs.length === 0) {
         Alert.alert(
           'No Questions Available',
           mode === 'weak'
-            ? 'You do not have any weak questions recorded for this course yet. Keep practicing to track weak areas.'
-            : 'No questions available for this course.',
+            ? 'You do not have any weak questions recorded for this subject yet. Keep practicing to track weak areas.'
+            : 'No questions available for this subject.',
           [{ text: 'OK', onPress: () => navigation.goBack() }]
         );
         setQuestions([]);
@@ -72,24 +79,16 @@ export default function DrillSessionScreen() {
   };
 
   const startTimer = () => {
-    timerRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          if (timerRef.current) clearInterval(timerRef.current);
-          handleAutoSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    timerRef.current = setInterval(() => setTimeLeft((prev) => Math.max(prev - 1, 0)), 1000);
   };
 
-  const handleAutoSubmit = useCallback(() => {
-    setAnswers((currentAnswers) => {
-      handleSubmit(currentAnswers);
-      return currentAnswers;
-    });
-  }, [questions]);
+  // Out of time: submit everything, counting unanswered questions as wrong.
+  useEffect(() => {
+    if (mode !== 'exam' || !questions.length || timeLeft > 0 || submitting) return;
+    const done = new Map(answers.map((a) => [a.questionId, a.selectedOption]));
+    if (selected && questions[currentIdx]) done.set(questions[currentIdx]._id, selected);
+    handleSubmit(questions.map((q) => ({ questionId: q._id, selectedOption: done.get(q._id) ?? '' })));
+  }, [timeLeft]);
 
   const handleSelect = (label: string) => {
     if (answered) return;
@@ -123,7 +122,7 @@ export default function DrillSessionScreen() {
     setSubmitting(true);
     try {
       const duration = Math.round((Date.now() - startTime.current) / 1000);
-      const result   = await submitDrillSession(subjectId, mode, finalAnswers, duration);
+      const result   = await submitSession(subjectId, mode, finalAnswers, duration, questions);
       navigation.navigate('DrillResults', { result, subjectId, subjectName, mode });
     } catch {
       Alert.alert('Error', 'Could not submit session');
@@ -151,7 +150,7 @@ export default function DrillSessionScreen() {
           </Text>
           <Text style={{ fontSize: 14, color: '#64748B', textAlign: 'center', marginBottom: 24, lineHeight: 20 }}>
             {mode === 'weak'
-              ? 'You do not have any weak questions recorded for this course yet. Practice more questions to track weak areas.'
+              ? 'You do not have any weak questions recorded for this subject yet. Practice more questions to track weak areas.'
               : 'There are no questions available for this session.'}
           </Text>
           <TouchableOpacity
@@ -198,7 +197,7 @@ export default function DrillSessionScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Text style={styles.modeTag}>
-          {mode === 'practice' ? '📚 Practice' : mode === 'exam' ? '⏱️ Exam' : '⚠️ Weak Questions'}
+          {adaptive ? '🎯 Weak topics' : balanced ? '📝 Mock exam' : mode === 'practice' ? '📚 Practice' : mode === 'exam' ? '⏱️ Exam' : '⚠️ Weak Questions'}
         </Text>
 
         <Animated.View style={{ opacity: fadeAnim }}>
@@ -242,6 +241,10 @@ export default function DrillSessionScreen() {
               <Text style={styles.explanationText}>{q.explanation}</Text>
             </View>
           )}
+          {answered && isPractice && selected !== q.correctOption && (
+            <MistakeHelp key={`help-${q._id}`} questionId={q._id} selected={selected ?? ''} />
+          )}
+          {answered && isPractice && (q.materialId || q.videoId) && <SourceLink key={q._id} question={q} />}
         </Animated.View>
       </ScrollView>
 

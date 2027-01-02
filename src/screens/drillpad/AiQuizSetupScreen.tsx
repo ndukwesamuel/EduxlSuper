@@ -1,3 +1,4 @@
+import { toastError } from "../../utils/toastError";
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, TextInput,
@@ -39,7 +40,7 @@ export default function AiQuizSetupScreen() {
         setUrl(''); // Clear url if file is picked
       }
     } catch (e) {
-      console.log(e);
+      toastError("Could not pick file", e);
     }
   };
 

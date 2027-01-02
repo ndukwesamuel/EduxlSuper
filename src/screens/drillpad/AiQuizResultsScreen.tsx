@@ -9,6 +9,9 @@ import { Colors } from '../../theme';
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, 'AiQuizResults'>;
 
+import SourceLink from '../../components/SourceLink';
+import MistakeHelp from '../../components/MistakeHelp';
+
 export default function AiQuizResultsScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<Route>();
@@ -116,6 +119,8 @@ export default function AiQuizResultsScreen() {
               </View>
 
               <Text style={styles.qText}>{r.question}</Text>
+              {r.materialId && <SourceLink question={r} />}
+              {!r.isCorrect && <MistakeHelp questionId={r._id} selected={r.userAnswer ?? ''} />}
               
               {/* Options list showing user selection and correct option */}
               <View style={styles.optionsReview}>
