@@ -116,6 +116,22 @@ export default function CompanyTracksScreen() {
               <Text style={[styles.ctaText, { color: BANK_READY_CARD.brandColor }]}>Start →</Text>
             </TouchableOpacity>
 
+            {/* Professional exams open their own list of papers */}
+            <TouchableOpacity
+              style={[styles.card, { borderColor: '#1D4ED8' }, styles.cardActive]}
+              onPress={() => navigation.navigate('Exams')}
+              activeOpacity={0.85}
+            >
+              <View style={styles.cardTop}>
+                <View style={[styles.emojiBox, { backgroundColor: '#1D4ED815' }]}>
+                  <Text style={styles.emoji}>📊</Text>
+                </View>
+              </View>
+              <Text style={styles.cardName} numberOfLines={1}>Professional exams</Text>
+              <Text style={styles.metaText}>ICAN Foundation</Text>
+              <Text style={[styles.ctaText, { color: '#1D4ED8' }]}>Explore →</Text>
+            </TouchableOpacity>
+
             {/* Dynamic company tracks from backend */}
             {tracks.map((t) => {
               const live = isLive(t);
