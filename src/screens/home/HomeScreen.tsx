@@ -501,6 +501,25 @@ export default function HomeScreen() {
             </View>
           </TouchableOpacity>
 
+          {/* ── STUDY GROUPS ────────────────────────────────────── */}
+          <Text style={s.sec}>STUDY WITH OTHERS</Text>
+          <View style={s.tracksRow}>
+            <TouchableOpacity
+              style={[s.trackCard, s.trackLight]}
+              onPress={() => navigation.navigate('Groups')}
+              activeOpacity={0.88}
+            >
+              <View style={s.trackTopRow}>
+                <View style={[s.trackIcon, s.trackIconLight]}>
+                  <Text style={{ fontSize: 18 }}>👥</Text>
+                </View>
+              </View>
+              <Text style={[s.trackName, { color: "#0F172A" }]}>Study groups</Text>
+              <Text style={[s.trackDesc, { color: "#64748B" }]}>Share subjects, compare weekly scores and discuss</Text>
+              <Text style={[s.trackCta, { color: "#4F46E5" }]}>Open →</Text>
+            </TouchableOpacity>
+          </View>
+
           {/* ── SPECIALIST TRACKS ───────────────────────────────── */}
           <Text style={s.sec}>PRACTISE FOR AN EMPLOYER</Text>
           <View style={s.tracksRow}>
