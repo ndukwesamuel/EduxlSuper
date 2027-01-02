@@ -50,6 +50,21 @@ CompanyTestResults: {
 };
 CompanyHistory: { companyId: string };
 
+  // ── Professional exams ────────────────────────────────────────────
+  Exams: undefined;
+  ExamPaper: { examId: string; paper: string; paperName: string };
+  // No topic = a mock exam
+  ExamTest: { examId: string; paper: string; paperName: string; topic?: string };
+  ExamResults: {
+    result: any;
+    wrongAnswerDetails: any[];
+    progress?: any;
+    companyId: string;
+    stageName: string;
+    examTopic?: string;
+  };
+  ExamHistory: { companyId: string; stageType: string };
+
   SubjectChat: { subjectId: string; subjectName: string; documentCount?: number; fileCount?: number; linkCount?: number };
   // ── BankReady ─────────────────────────────────────────────────────
   // Test/Results/History live inside BankReadyStackNavigator now, not

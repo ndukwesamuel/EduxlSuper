@@ -721,6 +721,26 @@ export type StageType =
   | "interview"
   | "onboarding";
 
+// ── Exams share the company track APIs: a paper is a stage, a topic a category
+export const MOCK_CATEGORY = "Mock exam";
+
+export interface ExamPaper {
+  type: string;
+  name: string;
+  order: number;
+  status: "live" | "coming_soon";
+  topics: { name: string; weight: number }[];
+  mock: { questions: number; minutes: number; passMark: number };
+}
+
+export interface Exam {
+  companyId: string;
+  name: string;
+  emoji: string;
+  stages: ExamPaper[];
+  topicCounts?: { paper: string; topic: string; count: number }[];
+}
+
 export type CompanyModuleCategory = "numerical" | "verbal" | "logical" | "abstract" | "behavioral";
 export type CompanyOptionKey = "A" | "B" | "C" | "D";
 
@@ -761,7 +781,7 @@ export interface CompanyQuestionsResponse {
 export interface CompanyWrongAnswerDetail {
   questionId: string;
   questionText: string;
-  yourAnswer: CompanyOptionKey;
+  yourAnswer?: CompanyOptionKey; // unset = left blank in a mock exam
   correctAnswer: CompanyOptionKey;
   explanation: string;
   tags: string[];
@@ -777,6 +797,7 @@ export interface CompanyTestResultSummary {
   accuracy: number;
   timeTaken: number;
   weakAreas: string[];
+  passMark?: number; // mock exams only
   createdAt: string;
 }
 
@@ -817,6 +838,43 @@ export interface CompanyHistoryResponse {
 export const getCompanyTracks = (): Promise<CompanyTrack[]> =>
   api
     .get<{ success: boolean; data: CompanyTrack[] }>("companytrack/tracks")
+    .then(unwrap);
+
+// ── Exams ──────────────────────────────────────────────────────────
+export const getExams = (): Promise<Exam[]> =>
+  api
+    .get<{ success: boolean; data: Exam[] }>("companytrack/tracks", { params: { kind: "exam" } })
+    .then(unwrap);
+
+export const getExam = (examId: string): Promise<Exam> =>
+  api.get<{ success: boolean; data: Exam }>(`companytrack/tracks/${examId}`).then(unwrap);
+
+export const getMockExam = (examId: string, paper: string): Promise<CompanyQuestionsResponse & { minutes: number }> =>
+  api
+    .get<{ success: boolean; data: CompanyQuestionsResponse & { minutes: number } }>("/companytrack/mock", {
+      params: { companyId: examId, stageType: paper },
+    })
+    .then(unwrap);
+
+export const getTopicQuestions = (examId: string, paper: string, topic: string): Promise<CompanyQuestionsResponse> =>
+  api
+    .get<{ success: boolean; data: CompanyQuestionsResponse }>("/companytrack/questions", {
+      params: { companyId: examId, stageType: paper, category: topic, limit: 10, mode: "practice" },
+    })
+    .then(unwrap);
+
+// Blank answers are sent too, so the server counts them as wrong.
+export const submitExam = (
+  examId: string,
+  paper: string,
+  category: string,
+  answers: { questionId: string; selectedOption?: CompanyOptionKey }[],
+  timeTaken: number,
+): Promise<SubmitCompanyTestResponse> =>
+  api
+    .post<{ success: boolean; data: SubmitCompanyTestResponse }>("/companytrack/submit", {
+      companyId: examId, stageType: paper, category, answers, timeTaken,
+    })
     .then(unwrap);
 
 // ── Get a single company track ─────────────────────────────────────

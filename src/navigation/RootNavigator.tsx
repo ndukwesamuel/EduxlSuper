@@ -57,6 +57,11 @@ import CompanyAptitudeTestStageScreen from '../screens/companytrack/CompanyAptit
 import TodoListScreen from '../screens/todo/TodoListScreen';
 import TaskDetailScreen from '../screens/todo/TaskDetailScreen';
 
+// ── Professional exams ───────────────────────────────────────────
+import ExamsScreen from '../screens/exams/ExamsScreen';
+import ExamPaperScreen from '../screens/exams/ExamPaperScreen';
+import ExamTestScreen from '../screens/exams/ExamTestScreen';
+
 // ── Help ──────────────────────────────────────────────────────────
 import HelpScreen from '../screens/profile/HelpScreen';
 
@@ -115,6 +120,14 @@ function AppNavigator() {
       <AppStack.Screen name="AptitudeTestStage" component={CompanyAptitudeTestStageScreen} />
       <AppStack.Screen name="CompanyTestResults" component={CompanyTestResultsScreen} />
       <AppStack.Screen name="CompanyHistory" component={CompanyHistoryScreen} />
+
+      {/* ── Professional exams (results and history are shared) ── */}
+      <AppStack.Screen name="Exams"       component={ExamsScreen} />
+      <AppStack.Screen name="ExamPaper"   component={ExamPaperScreen} />
+      <AppStack.Screen name="ExamTest"    component={ExamTestScreen} options={{ gestureEnabled: false }} />
+      <AppStack.Screen name="ExamResults" component={CompanyTestResultsScreen} />
+      <AppStack.Screen name="ExamHistory" component={CompanyHistoryScreen} />
+
       <AppStack.Screen name="TodoList"   component={TodoListScreen} />
       <AppStack.Screen name="TaskDetail" component={TaskDetailScreen} />
 

@@ -26,7 +26,6 @@ type Nav = NativeStackNavigationProp<AppStackParamList>;
 
 // ── Static data ────────────────────────────────────────────────────
 const GRADUATE_COMING_SOON = [
-  { id: "ican",      icon: "📊", label: "ICAN Prep",       desc: "Foundation to Professional" },
   { id: "acca",      icon: "🌍", label: "ACCA Prep",       desc: "Applied Knowledge to Strategic" },
   { id: "interview", icon: "🎤", label: "Interview Coach", desc: "Mock interviews & feedback" },
   { id: "cv",        icon: "📄", label: "CV Builder",      desc: "ATS-ready professional CVs" },
@@ -535,6 +534,25 @@ export default function HomeScreen() {
               </View>
               <Text style={[s.trackName, { color: "#0F172A" }]}>Employers and banking</Text>
               <Text style={[s.trackDesc, { color: "#64748B" }]}>Timed practice tests by employer</Text>
+              <Text style={[s.trackCta, { color: "#4F46E5" }]}>Explore →</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* ── PROFESSIONAL EXAMS ──────────────────────────────── */}
+          <Text style={s.sec}>PRACTISE FOR A PROFESSIONAL EXAM</Text>
+          <View style={s.tracksRow}>
+            <TouchableOpacity
+              style={[s.trackCard, s.trackLight]}
+              onPress={() => navigation.navigate('Exams')}
+              activeOpacity={0.88}
+            >
+              <View style={s.trackTopRow}>
+                <View style={[s.trackIcon, s.trackIconLight]}>
+                  <Text style={{ fontSize: 18 }}>📊</Text>
+                </View>
+              </View>
+              <Text style={[s.trackName, { color: "#0F172A" }]}>Certifications and professional exams</Text>
+              <Text style={[s.trackDesc, { color: "#64748B" }]}>ICAN Foundation: practice by topic and timed mocks</Text>
               <Text style={[s.trackCta, { color: "#4F46E5" }]}>Explore →</Text>
             </TouchableOpacity>
           </View>

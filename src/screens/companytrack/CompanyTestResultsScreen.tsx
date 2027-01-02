@@ -20,6 +20,7 @@ type Route = RouteProp<{
     progress?: { xpEarned: number; streakBonus?: boolean; newBadges?: string[] };
     companyId: string;
     stageName: string;
+    examTopic?: string;
   };
 }, 'params'>;
 
@@ -36,7 +37,16 @@ export default function CompanyTestResultsScreen() {
   const { result, wrongAnswerDetails, progress, companyId, stageName } = route.params;
   const [reviewOpen, setReviewOpen] = useState(false);
 
-  const grade = getGrade(result.accuracy);
+  // Professional exams reuse this screen as ExamResults
+  const isExam = (route.name as string) === 'ExamResults';
+  const openHistory = () => isExam
+    ? navigation.navigate('ExamHistory', { companyId, stageType: result.stageType })
+    : navigation.navigate('CompanyHistory' as any, { companyId });
+
+  const passed = result.passMark !== undefined && result.accuracy >= result.passMark;
+  const grade = result.passMark === undefined ? getGrade(result.accuracy)
+    : passed ? { label: 'Above the pass mark', color: '#059669' }
+    : { label: 'Below the pass mark', color: '#DC2626' };
   const mins = Math.floor(result.timeTaken / 60);
   const secs = String(result.timeTaken % 60).padStart(2, '0');
 
@@ -45,13 +55,13 @@ export default function CompanyTestResultsScreen() {
       <View style={styles.header}>
         <TouchableOpacity
         
-        onPress={() => navigation.pop(2)}>
+        onPress={() => isExam ? navigation.goBack() : navigation.pop(2)}>
           
         {/* // onPress={() => navigation.navigate('CompanyTrackHome' as any, { companyId })}> */}
           <Text style={styles.backText}>← {stageName}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Results</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('CompanyHistory' as any, { companyId })}>
+        <TouchableOpacity onPress={openHistory}>
           <Text style={styles.historyText}>History</Text>
         </TouchableOpacity>
       </View>
@@ -68,6 +78,11 @@ export default function CompanyTestResultsScreen() {
           <Text style={styles.scoreSub}>
             You scored <Text style={styles.scoreHighlight}>{result.score} out of {result.totalQuestions}</Text>
           </Text>
+          {result.passMark !== undefined && (
+            <Text style={styles.passNote}>
+              The pass mark is {result.passMark}% for the whole paper. This mock covers only the multiple-choice part, not the written questions.
+            </Text>
+          )}
         </View>
 
         {/* XP banner */}
@@ -136,7 +151,7 @@ export default function CompanyTestResultsScreen() {
             <Text style={styles.wrongQuestion}>{i + 1}. {item.questionText}</Text>
             <View style={styles.wrongAnswerRow}>
               <View style={[styles.tag, styles.tagWrong]}>
-                <Text style={styles.tagWrongText}>Yours: {item.yourAnswer}</Text>
+                <Text style={styles.tagWrongText}>Yours: {item.yourAnswer ?? 'blank'}</Text>
               </View>
               <View style={[styles.tag, styles.tagCorrect]}>
                 <Text style={styles.tagCorrectText}>Correct: {item.correctAnswer}</Text>
@@ -153,25 +168,29 @@ export default function CompanyTestResultsScreen() {
         <View style={styles.ctaRow}>
           <TouchableOpacity
             style={styles.primaryBtn}
-            onPress={() => navigation.navigate('AptitudeTestStage' as any, {
-              companyId, stageType: result.stageType, stageName,
-            })}
+            onPress={() => isExam
+              ? navigation.replace('ExamTest', {
+                  examId: companyId, paper: result.stageType, paperName: stageName, topic: route.params.examTopic,
+                })
+              : navigation.navigate('AptitudeTestStage' as any, {
+                  companyId, stageType: result.stageType, stageName,
+                })}
             activeOpacity={0.85}
           >
             <Text style={styles.primaryBtnText}>Retake →</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.secondaryBtn}
-            onPress={() => navigation.navigate('CompanyTrackHome' as any, { companyId })}
+            onPress={() => isExam ? navigation.goBack() : navigation.navigate('CompanyTrackHome' as any, { companyId })}
             activeOpacity={0.85}
           >
-            <Text style={styles.secondaryBtnText}>Back to Track</Text>
+            <Text style={styles.secondaryBtnText}>{isExam ? 'Back to Paper' : 'Back to Track'}</Text>
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity
           style={styles.ghostBtn}
-          onPress={() => navigation.navigate('CompanyHistory' as any, { companyId })}
+          onPress={openHistory}
         >
           <Text style={styles.ghostBtnText}>View My Progress</Text>
         </TouchableOpacity>
@@ -196,6 +215,7 @@ const styles = StyleSheet.create({
   ringLabel: { fontSize: 11, color: '#94A3B8' },
   grade: { fontSize: 22, fontWeight: '700', marginTop: 16 },
   scoreSub: { fontSize: 14, color: '#475569', marginTop: 6 },
+  passNote: { fontSize: 12, color: '#64748B', marginTop: 10, textAlign: 'center', lineHeight: 18 },
   scoreHighlight: { fontWeight: '700', color: '#0F172A' },
 
   xpBanner: { backgroundColor: '#FFFBEB', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#FDE68A', marginBottom: 16, alignItems: 'center', gap: 4 },
@@ -212,7 +232,7 @@ const styles = StyleSheet.create({
   weakTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginBottom: 4 },
   weakSub: { fontSize: 12, color: '#475569', marginBottom: 10 },
   weakTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  tag: { maxWidth: '100%', backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   tagText: { fontSize: 11, color: '#475569', fontWeight: '600' },
 
   reviewToggle: { backgroundColor: '#fff', borderRadius: 14, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 8 },

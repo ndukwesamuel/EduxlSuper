@@ -12,7 +12,7 @@ import { getCompanyHistory, CompanyHistoryAttempt } from '../../../config/client
 import CCLoader from '../../components/CCLoader';
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
-type Route = RouteProp<{ params: { companyId: string } }, 'params'>;
+type Route = RouteProp<{ params: { companyId: string; stageType?: string } }, 'params'>;
 
 function accColor(a: number) {
   return a >= 80 ? '#059669' : a >= 60 ? '#1D4ED8' : a >= 40 ? '#D97706' : '#DC2626';
@@ -27,7 +27,7 @@ function fmtDate(iso: string) {
 export default function CompanyHistoryScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<Route>();
-  const { companyId } = route.params;
+  const { companyId, stageType } = route.params;
 
   const [attempts, setAttempts] = useState<CompanyHistoryAttempt[]>([]);
   const [trend, setTrend] = useState<{ firstAttemptAccuracy: number; latestAttemptAccuracy: number; change: number; improving: boolean } | null>(null);
@@ -39,14 +39,14 @@ export default function CompanyHistoryScreen() {
   const load = useCallback(async () => {
     try {
       setError('');
-      const res = await getCompanyHistory(companyId);
+      const res = await getCompanyHistory(companyId, stageType as any);
       setAttempts(res.history);
       setTrend(res.trend);
       setTotalAttempts(res.totalAttempts);
     } catch {
       setError('Failed to load history.');
     }
-  }, [companyId]);
+  }, [companyId, stageType]);
 
   useEffect(() => {
     setLoading(true);
@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
   metaText: { fontSize: 11, color: '#94A3B8' },
   weakRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 8 },
   weakLabel: { fontSize: 11, color: '#94A3B8' },
-  tag: { backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  tag: { maxWidth: '100%', backgroundColor: '#F1F5F9', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   tagText: { fontSize: 11, color: '#475569', fontWeight: '600' },
 });
