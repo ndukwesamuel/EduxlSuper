@@ -20,14 +20,15 @@ function isLive(track: CompanyTrack): boolean {
 const BANK_READY_CARD = {
   id: 'bank',
   emoji: '🏦',
-  name: 'Banking Exams',
+  name: 'Banking practice',
   tag: 'LIVE',
   stages: '639+ Qs',
   screen: 'BankReady' as keyof AppStackParamList,
   brandColor: '#1D4ED8',
 };
 
-export default function CompanyTracksScreen() {
+export default function CompanyTracksScreen({ embedded = false }: { embedded?: boolean }) {
+  const edges = embedded ? (['left', 'right'] as const) : undefined;
   const navigation = useNavigation<Nav>();
   const [tracks, setTracks]         = useState<CompanyTrack[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -65,15 +66,15 @@ export default function CompanyTracksScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={edges}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1D4ED8" />}
       >
 
-        <Text style={styles.title}>Company{'\n'}Prep Tracks</Text>
-        <Text style={styles.sub}>Practice tests by company, plus banking exams. This is independent practice material, not made or approved by these employers.</Text>
+        <Text style={styles.title}>Who are you{'\n'}preparing for?</Text>
+        <Text style={styles.sub}>Practice tests by employer, plus banking aptitude questions. This is independent practice material, not made or approved by these employers.</Text>
 
         <View style={styles.liveLabel}>
           <View style={styles.liveDot} />

@@ -28,7 +28,8 @@ import { rememberActiveTrack } from '../../hooks/useActiveTrack';
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
-export default function TrackBlueprintScreen() {
+export default function TrackBlueprintScreen({ embedded = false }: { embedded?: boolean }) {
+  const edges = embedded ? (['left', 'right'] as const) : undefined;
   const navigation = useNavigation<Nav>();
   const [tracks, setTracks] = useState<TrackSummary[]>([]);
   const [selectedId, setSelectedId] = useState<TrackId>('graduate-trainee');
@@ -80,7 +81,7 @@ export default function TrackBlueprintScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={edges}>
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#1D4ED8" />
           <Text style={styles.loadingText}>Loading your track blueprint…</Text>
@@ -90,7 +91,7 @@ export default function TrackBlueprintScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={edges}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}

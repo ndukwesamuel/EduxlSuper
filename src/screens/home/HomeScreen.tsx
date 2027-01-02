@@ -531,44 +531,23 @@ export default function HomeScreen() {
           </TouchableOpacity>
 
           {/* ── SPECIALIST TRACKS ───────────────────────────────── */}
-  <>
-    <Text style={s.sec}>SPECIALIST TRACKS</Text>
-    <View style={s.tracksRow}>
-
-      <TouchableOpacity
-        style={[s.trackCard, s.trackLight]}
-        onPress={() => navigation.navigate('BankReady')}
-        activeOpacity={0.88}
-      >
-        <View style={s.trackTopRow}>
-          <View style={[s.trackIcon, s.trackIconLight]}>
-            <Text style={{ fontSize: 18 }}>🏦</Text>
+          <Text style={s.sec}>PRACTISE FOR AN EMPLOYER</Text>
+          <View style={s.tracksRow}>
+            <TouchableOpacity
+              style={[s.trackCard, s.trackLight]}
+              onPress={() => navigation.navigate('MainTabs', { screen: 'Prep', params: { section: 'employers' } } as any)}
+              activeOpacity={0.88}
+            >
+              <View style={s.trackTopRow}>
+                <View style={[s.trackIcon, s.trackIconLight]}>
+                  <Text style={{ fontSize: 18 }}>🏢</Text>
+                </View>
+              </View>
+              <Text style={[s.trackName, { color: "#0F172A" }]}>Employers and banking</Text>
+              <Text style={[s.trackDesc, { color: "#64748B" }]}>Timed practice tests by employer</Text>
+              <Text style={[s.trackCta, { color: "#4F46E5" }]}>Explore →</Text>
+            </TouchableOpacity>
           </View>
-        </View>
-        <Text style={[s.trackName, { color: "#0F172A" }]}>Banking Exams</Text>
-        <Text style={[s.trackDesc, { color: "#64748B" }]}>Timed aptitude practice</Text>
-        <Text style={[s.trackCta, { color: "#4F46E5" }]}>Start →</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[s.trackCard, s.trackLight]}
-        onPress={() => navigation.navigate('MainTabs', { screen: 'CompanyTracks' } as any)}
-        activeOpacity={0.88}
-      >
-        <View style={s.trackTopRow}>
-          <View style={[s.trackIcon, s.trackIconLight]}>
-            <Text style={{ fontSize: 18 }}>🏢</Text>
-          </View>
-          <View style={[s.trackBadge, s.trackBadgeNew]}>
-            <Text style={s.trackBadgeNewText}>NEW</Text>
-          </View>
-        </View>
-        <Text style={[s.trackName, { color: "#0F172A" }]}>Company Tracks</Text>
-        <Text style={[s.trackDesc, { color: "#64748B" }]}>Practice tests by company</Text>
-        <Text style={[s.trackCta, { color: "#4F46E5" }]}>Explore →</Text>
-      </TouchableOpacity>
-    </View>
-  </>
 
           {/* ── COMING SOON — graduate only ─────────────────────── */}
           {persona === 'graduate' && (

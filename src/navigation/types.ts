@@ -17,8 +17,7 @@ SubjectMaterials: { subjectId: string; subjectName: string };
 export type AppTabParamList = {
   Home:          undefined;
   DrillPad:      undefined;
-  Prep:          undefined;
-  CompanyTracks: undefined;
+  Prep:          { section?: 'skills' | 'employers' } | undefined;
   Progress:      undefined;
   Profile:       undefined;
 };

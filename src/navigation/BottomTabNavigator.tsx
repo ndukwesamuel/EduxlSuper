@@ -10,9 +10,8 @@ import { AppTabParamList } from "./types";
 import { Colors, FontSize, Shadows } from "../theme";
 import { useWideWeb } from "../hooks/useWideWeb";
 import HomeScreen from "../screens/home/HomeScreen";
-import GraduateScreen from "../screens/home/GraduateScreen";
 import ProgressScreen from "../screens/progress/ProgressScreen";
-import TrackBlueprintScreen from "../screens/prep/TrackBlueprintScreen";
+import JobPrepScreen from "../screens/prep/JobPrepScreen";
 import DrillPadHomeScreen from "../screens/drillpad/DrillPadHomeScreen";
 import ProfileScreen from "../screens/profile/ProfileScreen";
 
@@ -109,7 +108,6 @@ export default function BottomTabNavigator() {
             case "Home":     return <HomeIcon     color={color} size={size} />;
             case "DrillPad": return <LearnIcon    color={color} size={size} />;
             case "Prep":     return <TargetIcon   color={color} size={size} />;
-            case "CompanyTracks": return <GraduateIcon color={color} size={size} />;
             case "Progress": return <ProgressIcon color={color} size={size} />;
             case "Profile":  return <ProfileIcon  color={color} size={size} />;
             default:         return null;
@@ -119,8 +117,7 @@ export default function BottomTabNavigator() {
     >
       <Tab.Screen name="Home"          component={HomeScreen}           options={{ title: "Home" }} />
       <Tab.Screen name="DrillPad"      component={DrillPadHomeScreen}   options={{ title: "DrillPad" }} />
-      <Tab.Screen name="Prep"          component={TrackBlueprintScreen} options={{ title: "Prep" }} />
-      <Tab.Screen name="CompanyTracks" component={GraduateScreen}       options={{ title: "Tracks" }} />
+      <Tab.Screen name="Prep"          component={JobPrepScreen}        options={{ title: "Job Prep" }} />
       <Tab.Screen name="Progress"      component={ProgressScreen}       options={{ title: "Progress" }} />
       <Tab.Screen name="Profile"       component={ProfileScreen}        options={{ title: "Profile" }} />
     </Tab.Navigator>
